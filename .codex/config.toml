@@ -1,0 +1,16 @@
+# Project-scoped configuration. Codex loads it when the worktree is trusted.
+default_permissions = "ml-labs"
+
+[permissions.ml-labs]
+extends = ":workspace"
+
+[permissions.ml-labs.filesystem]
+glob_scan_max_depth = 4
+"~/.kaggle" = "deny"
+"~/.cache/huggingface/token" = "deny"
+"~/.cache/huggingface/stored_tokens" = "deny"
+"~/.netrc" = "deny"
+
+[permissions.ml-labs.filesystem.":workspace_roots"]
+"secrets.yaml" = "deny"
+"**/secrets.yaml" = "deny"

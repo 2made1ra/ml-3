@@ -1,0 +1,22 @@
+[project]
+name = "lab-N"
+version = "0.1.0"
+description = "Deep Learning, lab-N"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "torch>=2.7",
+    "torchvision>=0.22",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "plotly",
+    "tqdm",
+    "mlflow",
+    "psutil",  # системные метрики MLflow
+    "nvidia-ml-py; sys_platform == 'linux'",  # метрики GPU на PC
+]
+
+# Участник uv workspace: uv.lock, .venv, индекс torch, dev-инструменты и конфиги ruff/ty —
+# в корневом pyproject.toml репозитория.
+[tool.uv]
+package = false
