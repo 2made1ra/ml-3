@@ -6,7 +6,7 @@
 - predictions.csv: `y_true`, `y_pred`, опционально `prob_<class>`;
 - metrics: финальные метрики лучшего чекпоинта, test — с префиксом `test_`;
 - git_commit / git_dirty: код, на котором обучен ран (dirty — были незакоммиченные правки);
-- env: версия Python, прямые зависимости из pyproject.toml и sha256 uv.lock;
+- env: версия Python, прямые зависимости из pyproject.toml лабы и sha256 общего uv.lock (корень репозитория);
 - data: отпечаток данных (аргумент `data` save_run, например src.data.fingerprint);
 - resources: пиковая память процесса (`peak_rss_mb`) и GPU (`peak_cuda_mb`, None без CUDA).
 """
@@ -44,7 +44,7 @@ def _env() -> dict:
         "packages": {
             r.name: version(r.name) for r in reqs if r.marker is None or r.marker.evaluate()
         },
-        "uv_lock_sha256": hashlib.sha256(Path("uv.lock").read_bytes()).hexdigest(),
+        "uv_lock_sha256": hashlib.sha256(Path("../uv.lock").read_bytes()).hexdigest(),
     }
 
 
@@ -79,7 +79,17 @@ def save_run(
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
         "torch": torch.__version__,
         "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--", "src", "pyproject.toml", "uv.lock")),
+        "git_dirty": bool(
+            _git(
+                "status",
+                "--porcelain",
+                "--",
+                "src",
+                "pyproject.toml",
+                "../pyproject.toml",
+                "../uv.lock",
+            )
+        ),
         "tracker_run": tracker_run,
         "metrics": metrics,
         "config": asdict(cfg),

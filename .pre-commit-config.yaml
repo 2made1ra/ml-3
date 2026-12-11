@@ -14,4 +14,4 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.3
     hooks:
-      - id: ruff-check # только lint, без автоисправлений; конфиг берётся из pyproject.toml лабы
+      - id: ruff-check # только lint, без автоисправлений; конфиг — в корневом pyproject.toml
