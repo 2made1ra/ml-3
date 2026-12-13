@@ -1,4 +1,4 @@
-"""Обучение CatBoost и LightAutoML на общих фолдах."""
+"""Обучение CatBoost, LightAutoML и AutoGluon на общих фолдах."""
 
 from pathlib import Path
 from time import perf_counter
@@ -20,6 +20,7 @@ def _check_variant(cfg: Config) -> None:
     if (cfg.experiment, cfg.variant, cfg.reference) not in {
         ("base", "catboost", ""),
         ("base", "lightautoml", ""),
+        ("base", "autogluon", ""),
         ("h1", "catboost-weights", "base/catboost"),
         ("h2", "catboost-smote", "base/catboost"),
         ("h3", "lightautoml-budget", "base/lightautoml"),
@@ -72,6 +73,10 @@ def predict_ensemble(run_name: str, features: pd.DataFrame) -> pd.DataFrame:
         from src.lightautoml import predict_ensemble as predict_lightautoml
 
         return predict_lightautoml(run_name, features)
+    if (directory / "fold_1" / "predictor.pkl").is_file():
+        from src.autogluon import predict_ensemble as predict_autogluon
+
+        return predict_autogluon(run_name, features)
 
     probabilities = []
     for i in range(1, N_FOLDS + 1):
@@ -115,10 +120,17 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
     for i, fold in enumerate(folds, 1):
         fit, tune, val = fold
         name = f"fold_{i}"
-        if cfg.is_lightautoml:
-            from src.lightautoml import fit_fold
+        if cfg.is_lightautoml or cfg.is_autogluon:
+            if cfg.is_autogluon:
+                from src.autogluon import fit_fold as fit_autogluon_fold
 
-            probs, stats, metadata = fit_fold(cfg, fit, tune, val, directory / f"{name}.joblib")
+                probs, stats, metadata = fit_autogluon_fold(cfg, fit, tune, val, directory / name)
+            else:
+                from src.lightautoml import fit_fold as fit_lightautoml_fold
+
+                probs, stats, metadata = fit_lightautoml_fold(
+                    cfg, fit, tune, val, directory / f"{name}.joblib"
+                )
             elapsed = stats["train_time_sec"]
             metrics["prediction_time_sec"] = (
                 metrics.get("prediction_time_sec", 0.0) + stats["prediction_time_sec"]
@@ -147,7 +159,7 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
     if not oof["y_true"].equals(expected):
         raise ValueError("OOF-прогнозы должны покрывать все профили вне test ровно один раз")
     metrics.update({f"val_{key}": value for key, value in classification_metrics(oof).items()})
-    # усложнение: у LightAutoML шаг epoch соответствует фолду для общего импорта в MLflow.
+    # усложнение: у AutoML шаг epoch соответствует фолду для общего импорта в MLflow.
     history = pd.DataFrame(steps or curves)
     history.index += 1
     for epoch, (_, row) in enumerate(history.iterrows(), 1):
@@ -173,7 +185,7 @@ def train(cfg: Config) -> dict:
     try:
         history, metrics, predictions, details = _cross_validate(cfg, folds, directory, tracker)
         data = fingerprint(folds, test)
-        if details and not cfg.is_lightautoml:
+        if details and not cfg.is_lightautoml and not cfg.is_autogluon:
             data["balancing"] = details
         tracker.summary(metrics)
         run_dir = save_run(
@@ -185,6 +197,7 @@ def train(cfg: Config) -> dict:
             tracker_run=tracker.run_ref,
             data=data,
             lightautoml=details if cfg.is_lightautoml else None,
+            autogluon=details if cfg.is_autogluon else None,
         )
         tracker.log_artifacts(run_dir)
         if tracker.backend == "mlflow":
@@ -197,7 +210,7 @@ def train(cfg: Config) -> dict:
 
 
 def benchmark(cfg: Config, steps: int) -> None:
-    """Замеряет обучение на первом фолде за K деревьев CatBoost или K секунд LightAutoML."""
+    """Замеряет обучение на первом фолде за K деревьев CatBoost или K секунд AutoML."""
     _check_variant(cfg)
     if steps < 1:
         raise ValueError("Для замера укажите положительное целое число")
@@ -208,6 +221,11 @@ def benchmark(cfg: Config, steps: int) -> None:
         from src.lightautoml import benchmark as benchmark_lightautoml
 
         benchmark_lightautoml(cfg, fit, tune, steps)
+        return
+    if cfg.is_autogluon:
+        from src.autogluon import benchmark as benchmark_autogluon
+
+        benchmark_autogluon(cfg, fit, tune, steps)
         return
 
     model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune, steps)

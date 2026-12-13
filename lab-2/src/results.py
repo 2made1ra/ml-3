@@ -78,6 +78,7 @@ def save_run(
     tracker_run: str | None = None,
     data: dict | None = None,
     lightautoml: list[dict] | None = None,
+    autogluon: list[dict] | None = None,
 ) -> Path:
     """Сохраняет слепок рана в runs/<run_name>/ и возвращает путь к папке."""
     run_dir = RUNS_DIR / cfg.run_name
@@ -116,6 +117,8 @@ def save_run(
     }
     if lightautoml is not None:
         summary["lightautoml"] = lightautoml
+    if autogluon is not None:
+        summary["autogluon"] = autogluon
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     if predictions is not None:
         predictions.to_csv(run_dir / "predictions.csv", index=False, float_format="%.17g")

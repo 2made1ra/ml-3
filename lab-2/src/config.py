@@ -27,10 +27,11 @@ class Config:
     seed: int = 42
     smoke: bool = False  # урезанный прогон SMOKE=1
 
-    budget_sec: int | None = None  # лимит поиска LightAutoML на один фолд
+    budget_sec: int | None = None  # лимит AutoML на один фолд
     thread_count: int = 4
     loss_function: str = "MultiClass"
     eval_metric: str = "MultiClass"
+    fit_weighted_ensemble: bool = True  # AutoGluon
 
     # CatBoost
     iterations: int = 1000
@@ -52,6 +53,12 @@ class Config:
                 self.budget_sec = 180 if self.variant == "lightautoml-budget" else 60
             if self.budget_sec <= 0:
                 raise ValueError("Лимит поиска LightAutoML должен быть положительным")
+        elif self.is_autogluon:
+            self.eval_metric = "log_loss"
+            if self.budget_sec is None:
+                self.budget_sec = 60
+            if self.budget_sec <= 0:
+                raise ValueError("Лимит AutoGluon должен быть положительным")
         else:
             self.budget_sec = 0
 
@@ -59,6 +66,33 @@ class Config:
     def is_lightautoml(self) -> bool:
         """Определяет, обучается ли в этом варианте LightAutoML."""
         return self.variant in {"lightautoml", "lightautoml-budget", "lightautoml-no-tuned"}
+
+    @property
+    def is_autogluon(self) -> bool:
+        """Определяет, обучается ли в этом варианте AutoGluon."""
+        return self.variant == "autogluon"
+
+    @property
+    def autogluon_fit_params(self) -> dict:
+        """Возвращает параметры обучения AutoGluon."""
+        return {
+            "presets": "medium_quality",
+            "num_cpus": self.thread_count,
+            "num_gpus": 0,
+            "fit_strategy": "sequential",
+            "num_bag_folds": 0,
+            "num_stack_levels": 0,
+            "dynamic_stacking": False,
+            "refit_full": False,
+            "calibrate": False,
+            "excluded_model_types": ["FASTAI"],
+            "fit_weighted_ensemble": self.fit_weighted_ensemble,
+        }
+
+    @property
+    def autogluon_learner_kwargs(self) -> dict[str, int]:
+        """Возвращает порог редких классов и seed для AutoGluon."""
+        return {"label_count_threshold": 1, "random_state": self.seed}
 
     @property
     def use_algos(self) -> str | list[list[str]]:
@@ -70,7 +104,8 @@ class Config:
     def parameters(self) -> dict:
         """Возвращает параметры запуска для слепка и MLflow."""
         params = asdict(self)
-        if self.is_lightautoml:
+        del params["fit_weighted_ensemble"]
+        if self.is_lightautoml or self.is_autogluon:
             for key in (
                 "iterations",
                 "depth",
@@ -83,12 +118,22 @@ class Config:
                 "smote_k_neighbors",
             ):
                 del params[key]
+        if self.is_lightautoml:
             params.update(
                 use_algos=self.use_algos,
                 task="multiclass",
                 cpu_limit=self.thread_count,
                 gpu_ids="",
                 reader_n_jobs=LAMA_READER_JOBS,
+            )
+        elif self.is_autogluon:
+            del params["loss_function"], params["thread_count"]
+            params.update(
+                problem_type="multiclass",
+                tuning_data="tune",
+                feature_generator="AutoMLPipelineFeatureGenerator (fit only)",
+                **self.autogluon_fit_params,
+                **self.autogluon_learner_kwargs,
             )
         return params
 
@@ -142,7 +187,7 @@ def parse_cli() -> tuple[list[Config], int | None]:
         "--benchmark",
         type=int,
         metavar="K",
-        help="замер без сохранения на K деревьях CatBoost или с лимитом K секунд для LightAutoML",
+        help="замер без сохранения на K деревьях CatBoost или с лимитом K секунд для AutoML",
     )
     args = parser.parse_args()
     base = Config(experiment=args.exp, variant=args.variant, reference=args.ref).override(args.set)
