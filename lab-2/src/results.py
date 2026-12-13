@@ -20,7 +20,7 @@ import platform
 import resource
 import subprocess
 import tomllib
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -77,6 +77,7 @@ def save_run(
     device: str | None = None,
     tracker_run: str | None = None,
     data: dict | None = None,
+    lightautoml: list[dict] | None = None,
 ) -> Path:
     """Сохраняет слепок рана в runs/<run_name>/ и возвращает путь к папке."""
     run_dir = RUNS_DIR / cfg.run_name
@@ -101,7 +102,7 @@ def save_run(
         "git_dirty": bool(_git("status", "--porcelain", "--", "src", "pyproject.toml", "uv.lock")),
         "tracker_run": tracker_run,
         "metrics": metrics,
-        "config": asdict(cfg),
+        "config": cfg.parameters(),
         "env": _env(),
         "data": data,
         "resources": {
@@ -113,6 +114,8 @@ def save_run(
             else None,
         },
     }
+    if lightautoml is not None:
+        summary["lightautoml"] = lightautoml
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     if predictions is not None:
         predictions.to_csv(run_dir / "predictions.csv", index=False, float_format="%.17g")

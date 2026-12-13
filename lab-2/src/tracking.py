@@ -8,7 +8,6 @@ UI: `uv run mlflow ui --backend-store-uri sqlite:///$HOME/.mlflow/mlflow.db` и�
 """
 
 import os
-from dataclasses import asdict
 from pathlib import Path
 
 import pandas as pd
@@ -77,7 +76,7 @@ class Tracker:
     def __init__(self, cfg: Config) -> None:
         self.backend = _backend(cfg)
         self.run_ref: str | None = None  # id рана MLflow — уходит в runs/<run>/summary.json
-        params = asdict(cfg)
+        params = cfg.parameters()
         if self.backend == "mlflow":
             import mlflow
 

@@ -1,5 +1,5 @@
 import argparse
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 
 from src.results import check_new_run
 from src.utils import is_smoke
@@ -10,6 +10,8 @@ MAXIMIZE = True
 SEEDS = [42]
 N_FOLDS = 4
 LABELS = [3, 4, 5, 6, 7, 8]
+# усложнение: на Mac дочерние процессы joblib при подборе ролей не нашли libomp.
+LAMA_READER_JOBS = 1
 
 
 @dataclass
@@ -25,7 +27,10 @@ class Config:
     seed: int = 42
     smoke: bool = False  # урезанный прогон SMOKE=1
 
-    budget_sec: int = 0  # лимит поиска AutoML, у baseline поиска нет
+    budget_sec: int = 60  # лимит поиска LightAutoML на один фолд
+    thread_count: int = 4
+    loss_function: str = "MultiClass"
+    eval_metric: str = "MultiClass"
 
     # CatBoost
     iterations: int = 1000
@@ -33,15 +38,45 @@ class Config:
     learning_rate: float = 0.05
     l2_leaf_reg: float = 3.0
     early_stopping_rounds: int = 100
-    thread_count: int = 4
-    loss_function: str = "MultiClass"
-    eval_metric: str = "MultiClass"
     use_best_model: bool = True
 
     # Балансировка обучающей выборки в H1 и H2
     weight_power: float = 0.5
     smote_max_multiplier: int = 2
     smote_k_neighbors: int = 2
+
+    def __post_init__(self) -> None:
+        if self.variant == "lightautoml":
+            self.loss_function = self.eval_metric = "crossentropy"
+            if self.budget_sec <= 0:
+                raise ValueError("Лимит поиска LightAutoML должен быть положительным")
+        else:
+            self.budget_sec = 0
+
+    def parameters(self) -> dict:
+        """Возвращает параметры запуска для слепка и MLflow."""
+        params = asdict(self)
+        if self.variant == "lightautoml":
+            for key in (
+                "iterations",
+                "depth",
+                "learning_rate",
+                "l2_leaf_reg",
+                "early_stopping_rounds",
+                "use_best_model",
+                "weight_power",
+                "smote_max_multiplier",
+                "smote_k_neighbors",
+            ):
+                del params[key]
+            params.update(
+                use_algos="auto",
+                task="multiclass",
+                cpu_limit=self.thread_count,
+                gpu_ids="",
+                reader_n_jobs=LAMA_READER_JOBS,
+            )
+        return params
 
     @property
     def run_name(self) -> str:
@@ -88,7 +123,12 @@ def parse_cli() -> tuple[list[Config], int | None]:
     parser.add_argument("--ref", default="", help="<эксперимент>/<вариант> для сравнения")
     parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
-    parser.add_argument("--benchmark", type=int, metavar="K", help="замер K шагов без сохранения")
+    parser.add_argument(
+        "--benchmark",
+        type=int,
+        metavar="K",
+        help="замер без сохранения на K деревьях CatBoost или с лимитом K секунд для LightAutoML",
+    )
     args = parser.parse_args()
     base = Config(experiment=args.exp, variant=args.variant, reference=args.ref).override(args.set)
     seeds = args.seeds[:1] if is_smoke() else args.seeds  # smoke проверяет пайплайн, не шум

@@ -1,4 +1,4 @@
-"""Обучение CatBoost с исходными частотами, весами или частичным SMOTE."""
+"""Обучение CatBoost и LightAutoML на общих фолдах."""
 
 from pathlib import Path
 from time import perf_counter
@@ -19,6 +19,7 @@ from src.utils import seed_everything
 def _check_variant(cfg: Config) -> None:
     if (cfg.experiment, cfg.variant, cfg.reference) not in {
         ("base", "catboost", ""),
+        ("base", "lightautoml", ""),
         ("h1", "catboost-weights", "base/catboost"),
         ("h2", "catboost-smote", "base/catboost"),
     }:
@@ -64,58 +65,88 @@ def _probabilities(model: CatBoostClassifier, features: pd.DataFrame) -> pd.Data
 
 def predict_ensemble(run_name: str, features: pd.DataFrame) -> pd.DataFrame:
     """Возвращает средние вероятности классов 3–8 по сохранённым моделям фолдов."""
+    directory = Path("artifacts") / run_name
+    if (directory / "fold_1.joblib").is_file():
+        from src.lightautoml import predict_ensemble as predict_lightautoml
+
+        return predict_lightautoml(run_name, features)
+
     probabilities = []
     for i in range(1, N_FOLDS + 1):
         model = CatBoostClassifier()
-        model.load_model(str(Path("artifacts") / run_name / f"fold_{i}.cbm"))
+        model.load_model(str(directory / f"fold_{i}.cbm"))
         probabilities.append(_probabilities(model, features).to_numpy())
     return pd.DataFrame(
         np.mean(probabilities, axis=0), index=features.index, columns=pd.Index(LABELS)
     )
 
 
-def _predict_val(model: CatBoostClassifier, val: pd.DataFrame, fold: int) -> pd.DataFrame:
-    probs = _probabilities(model, val.drop(columns=TARGET))
+def _predict_val(probs: pd.DataFrame, val: pd.DataFrame, fold: int) -> pd.DataFrame:
     predictions = pd.DataFrame(
         {"fold": fold, "split": "val", "y_true": val[TARGET], "y_pred": probs.idxmax(axis=1)}
     )
     return predictions.join(probs.add_prefix("prob_"))
 
 
+def _catboost_fold(cfg: Config, fold: Fold, path: Path, curves: dict, metrics: dict):
+    fit, tune, val = fold
+    model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune)
+    if metadata:
+        metrics["preparation_time_sec"] = (
+            metrics.get("preparation_time_sec", 0.0) + preparation_time
+        )
+    # усложнение: сохраняем все четыре модели, чтобы усреднять вероятности для новых объектов.
+    model.save_model(str(path))
+    metrics[f"{path.stem}_tree_count"] = model.tree_count_
+    losses = model.get_evals_result()
+    curves[f"{path.stem}_fit_loss"] = pd.Series(losses["learn"][cfg.loss_function])
+    curves[f"{path.stem}_tune_loss"] = pd.Series(losses["validation"][cfg.eval_metric])
+    return _probabilities(model, val.drop(columns=TARGET)), elapsed, metadata
+
+
 def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tracker):
     predictions = []
     curves = {}
-    balancing = []
+    steps = []
+    details = []
     metrics = {"train_time_sec": 0.0}
-    for i, (fit, tune, val) in enumerate(folds, 1):
+    for i, fold in enumerate(folds, 1):
+        fit, tune, val = fold
         name = f"fold_{i}"
-        model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune)
-        if metadata:
-            balancing.append({"fold": i, **metadata})
-            metrics["preparation_time_sec"] = (
-                metrics.get("preparation_time_sec", 0.0) + preparation_time
+        if cfg.variant == "lightautoml":
+            from src.lightautoml import fit_fold
+
+            probs, stats, metadata = fit_fold(cfg, fit, tune, val, directory / f"{name}.joblib")
+            elapsed = stats["train_time_sec"]
+            metrics["prediction_time_sec"] = (
+                metrics.get("prediction_time_sec", 0.0) + stats["prediction_time_sec"]
             )
-        # усложнение: сохраняем все четыре модели, чтобы усреднять вероятности для новых объектов.
-        model.save_model(str(directory / f"{name}.cbm"))
-        pred = _predict_val(model, val, i)
+            steps.append(stats)
+        else:
+            probs, elapsed, metadata = _catboost_fold(
+                cfg, fold, directory / f"{name}.cbm", curves, metrics
+            )
+        if metadata:
+            details.append({"fold": i, **metadata})
+        pred = _predict_val(probs, val, i)
         predictions.append(pred)
         metrics["train_time_sec"] += elapsed
-        metrics[f"{name}_tree_count"] = model.tree_count_
-        metrics[f"{name}_{METRIC}"] = classification_metrics(pred)[METRIC]
-        losses = model.get_evals_result()
-        curves[f"{name}_fit_loss"] = pd.Series(losses["learn"][cfg.loss_function])
-        curves[f"{name}_tune_loss"] = pd.Series(losses["validation"][cfg.eval_metric])
+        score = classification_metrics(pred)[METRIC]
+        metrics[f"{name}_{METRIC}"] = score
+        if steps:
+            steps[-1][f"val_{METRIC}"] = score
         tracker.log_inputs(
             {f"{name}_fit": fit, f"{name}_tune": tune, f"{name}_val": val}, source=DATASET
         )
-        print(f"Фолд {i} из {N_FOLDS}, деревьев {model.tree_count_}, обучение {elapsed:.3f} с")
+        print(f"Фолд {i} из {N_FOLDS}, {METRIC} = {score:.4f}, обучение {elapsed:.3f} с")
 
     oof = pd.concat(predictions, verify_integrity=True).sort_index()
     expected = pd.concat(folds[0])[TARGET].sort_index()
     if not oof["y_true"].equals(expected):
         raise ValueError("OOF-прогнозы должны покрывать все профили вне test ровно один раз")
     metrics.update({f"val_{key}": value for key, value in classification_metrics(oof).items()})
-    history = pd.DataFrame(curves)
+    # усложнение: у LightAutoML шаг epoch соответствует фолду для общего импорта в MLflow.
+    history = pd.DataFrame(steps or curves)
     history.index += 1
     for epoch, (_, row) in enumerate(history.iterrows(), 1):
         tracker.log(row.dropna().to_dict(), step=epoch)
@@ -123,12 +154,12 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
         history.rename_axis("epoch").reset_index(),
         metrics,
         oof.rename_axis("row_id").reset_index(),
-        balancing,
+        details,
     )
 
 
 def train(cfg: Config) -> dict:
-    """Обучает CatBoost на всех фолдах и сохраняет модели, историю и OOF-прогнозы."""
+    """Обучает выбранный вариант на всех фолдах и сохраняет модели, историю и OOF-прогнозы."""
     check_new_run(cfg.run_name)
     _check_variant(cfg)
     seed_everything(cfg.seed)
@@ -138,10 +169,10 @@ def train(cfg: Config) -> dict:
     tracker = init_tracker(cfg)
     status = "FAILED"
     try:
-        history, metrics, predictions, balancing = _cross_validate(cfg, folds, directory, tracker)
+        history, metrics, predictions, details = _cross_validate(cfg, folds, directory, tracker)
         data = fingerprint(folds, test)
-        if balancing:
-            data["balancing"] = balancing
+        if details and cfg.variant != "lightautoml":
+            data["balancing"] = details
         tracker.summary(metrics)
         run_dir = save_run(
             cfg,
@@ -151,6 +182,7 @@ def train(cfg: Config) -> dict:
             device="cpu",
             tracker_run=tracker.run_ref,
             data=data,
+            lightautoml=details if cfg.variant == "lightautoml" else None,
         )
         tracker.log_artifacts(run_dir)
         if tracker.backend == "mlflow":
@@ -163,13 +195,19 @@ def train(cfg: Config) -> dict:
 
 
 def benchmark(cfg: Config, steps: int) -> None:
-    """Замеряет время заданного числа деревьев на первом фолде без ранней остановки."""
+    """Замеряет обучение на первом фолде за K деревьев CatBoost или K секунд LightAutoML."""
     _check_variant(cfg)
     if steps < 1:
-        raise ValueError("Для замера нужно хотя бы одно дерево")
+        raise ValueError("Для замера укажите положительное целое число")
     seed_everything(cfg.seed)
     folds, _ = load_splits(cfg.seed)
     fit, tune, _ = folds[0]
+    if cfg.variant == "lightautoml":
+        from src.lightautoml import benchmark as benchmark_lightautoml
+
+        benchmark_lightautoml(cfg, fit, tune, steps)
+        return
+
     model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune, steps)
     if model.tree_count_ != steps:
         raise ValueError("Число обученных деревьев не совпало с заданным")
