@@ -40,8 +40,21 @@ uv run --locked python -m src.export_mlflow --part 2
 ## Результаты
 
 <!-- report:final -->
+Чем больше `test_f1_macro`, тем лучше. Референс — `final/catboost-weights`.
+
+| вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | test_f1_macro | test_balanced_accuracy | test_f1_weighted | Δ | train, с | коммит |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| catboost-weights | 1 | 0.3277 | 0.3196 | 0.5736 | 0.3174 | 0.3175 | 0.5976 | — | 1.58 | ddf3880 |
+| lightautoml-budget | 1 | 0.2785 | 0.2781 | 0.5691 | 0.2705 | 0.274 | 0.5773 | -0.0469 | 205 | ddf3880 |
+| autogluon | 1 | 0.2815 | 0.2839 | 0.5701 | 0.2812 | 0.2859 | 0.5844 | -0.0363 | 40.6 | ddf3880 |
 <!-- /report -->
 
 ## Вывод
 
-Заполним после финальной оценки.
+На общем test CatBoost получил `macro F1` 0,3174. У AutoGluon разность к нему составила −0,0363, у LightAutoML −0,0469. Порядок CatBoost → AutoGluon → LightAutoML сохранился для `balanced accuracy` и `weighted F1`. Обе AutoML-системы чаще верно распознавали пятёрки, а CatBoost лучше распознал семёрки и единственный верно предсказал четвёрку. Для троек и восьмёрок у всех систем остался нулевой F1. [Прогнозы CatBoost](../../runs/final-catboost-weights-s42/predictions.csv) · [Прогнозы AutoGluon](../../runs/final-autogluon-s42/predictions.csv) · [Прогнозы LightAutoML](../../runs/final-lightautoml-budget-s42/predictions.csv).
+
+В OOF каждой строке соответствует прогноз модели её внешнего фолда. На test усреднили вероятности четырёх сохранённых pipeline. Исходное обучение и прогретый прогноз общей партии заняли меньше всего времени у CatBoost. Среди AutoML быстрее обучился AutoGluon, а партию быстрее обработал LightAutoML. Для инференса есть один замер на конфигурацию. Выбор по OOF зафиксировали до открытия test, который использовали только для оценки. По одному циклу описываем наблюдаемые различия. Для `SE` и `MDE` нужны независимые повторы. [Сводка CatBoost](../../runs/final-catboost-weights-s42/summary.json) · [Сводка AutoGluon](../../runs/final-autogluon-s42/summary.json) · [Сводка LightAutoML](../../runs/final-lightautoml-budget-s42/summary.json).
+
+На профиле `T3` CatBoost выбрал семёрку при равном числе голосов за шестёрку и семёрку. Обе AutoML-системы выбрали шестёрку на каждом фолде. При увеличении летучей кислотности от `V1` к `V3` все три системы сменили итоговый прогноз с шестёрки на пятёрку. У ручных профилей нет истинных оценок, поэтому сравнение показывает согласие и чувствительность прогнозов. [Профили](../part1/manual_profiles.csv) · [CatBoost](../../runs/final-catboost-weights-s42/manual_predictions.csv) · [AutoGluon](../../runs/final-autogluon-s42/manual_predictions.csv) · [LightAutoML](../../runs/final-lightautoml-budget-s42/manual_predictions.csv).
+
+При загрузке обученных pipeline сверили OOF-вероятности и метки с исходными снимками. Для CatBoost и LightAutoML сверили также ручные прогнозы из части I, допустив разницу типов `float32` и `float64` при прежних численных допусках. В загруженных в память моделях AutoGluon явно ограничили потоки CatBoost и лесов, поскольку их настройки инференса могут использовать больше четырёх. Каталог снимка резервировали до прохода по test, чтобы исключить повторный запуск при одновременном вызове CLI. В выгрузку вошли исходные и финальные запуски. [Код финальной оценки](../../src/final.py) · [Выгрузка MLflow](../part2/mlflow.csv).

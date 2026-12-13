@@ -1,0 +1,190 @@
+{
+  "run_name": "final-catboost-weights-s42",
+  "finished_at": "2026-12-13T22:24:02",
+  "host": "MacBook-Air-Andrey.local",
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.10.0",
+  "git_commit": "ddf3880edb725f985271a9b286776db3198125e5",
+  "git_dirty": false,
+  "tracker_run": "385b19cd44b64fd0b72bd69cfa82efad",
+  "metrics": {
+    "train_time_sec": 1.5771377080091042,
+    "fold_1_f1_macro": 0.4033873905634879,
+    "fold_2_f1_macro": 0.2974034564577925,
+    "fold_3_f1_macro": 0.312395112229914,
+    "fold_4_f1_macro": 0.28831552260838866,
+    "val_f1_macro": 0.32770078267281344,
+    "val_balanced_accuracy": 0.319586068484166,
+    "val_f1_weighted": 0.5735638346087295,
+    "test_f1_macro": 0.31743364012271574,
+    "test_balanced_accuracy": 0.3175328046823374,
+    "test_f1_weighted": 0.5976496480945319,
+    "inference_time_sec": 0.0017923330015037209
+  },
+  "config": {
+    "project": "dl-lab-2",
+    "tracker": "mlflow",
+    "experiment": "final",
+    "variant": "catboost-weights",
+    "reference": "",
+    "seed": 42,
+    "smoke": false,
+    "budget_sec": 0,
+    "thread_count": 4,
+    "loss_function": "MultiClass",
+    "eval_metric": "MultiClass",
+    "iterations": 1000,
+    "depth": 6,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "early_stopping_rounds": 100,
+    "use_best_model": true,
+    "weight_power": 0.5,
+    "smote_max_multiplier": 2,
+    "smote_k_neighbors": 2
+  },
+  "env": {
+    "python": "3.12.12",
+    "packages": {
+      "lightautoml": "0.4.2",
+      "autogluon.tabular": "1.6.1",
+      "catboost": "1.2.10",
+      "lightgbm": "4.7.0",
+      "torch": "2.10.0",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "optuna": "4.9.0",
+      "mlflow": "3.17.2",
+      "psutil": "7.2.2",
+      "plotly": "7.2.0",
+      "packaging": "26.4",
+      "kagglehub": "1.0.3",
+      "imbalanced-learn": "0.14.0"
+    },
+    "uv_lock_sha256": "1a2d5dd80954237b439812550f266cdb27e20b355fd386596d758208bbe1ca49"
+  },
+  "data": {
+    "source": "uciml/red-wine-quality-cortez-et-al-2009/versions/2",
+    "csv_sha256": "d6a0d9bd24806944818795f22500c46cb6424cbff517aacda36595d3ed9b2daa",
+    "test_sha256": "35366037e4f88e90d1bccc3e3472089c47c791827e7e404f9499bc7b4ab351b9",
+    "folds": [
+      {
+        "fold": 1,
+        "fit_sha256": "e538165a93c80d9aeb81b09a97ce6679613f6aa4dd3abcacdc9ed801bf80f964",
+        "tune_sha256": "4bf84e8a3967c9f5628137e22596a1be0fe16622dee0786c490ccf317a29cffe",
+        "val_sha256": "7fb2109ccbe8a6dcf45e70ebdd1a2679e26b189319c8b850ea2fcab85bf19d41"
+      },
+      {
+        "fold": 2,
+        "fit_sha256": "60adfb22e972d8dc3335067b82deeaf613ddc0746dbf41d194ca18470f522468",
+        "tune_sha256": "cd5090ad6080652612ed50ce7d15dc5a2bbae4c70aff58beb3d0d2c33cc93c92",
+        "val_sha256": "6230b446569ac696927ba54ef363d67f6ce4b9d5ef5bbf13ce674a3749ce431d"
+      },
+      {
+        "fold": 3,
+        "fit_sha256": "8d51d0053a1cbc6ea91a67af08c18ca7f5f3d4b653d5cf1442a132f55644a9fb",
+        "tune_sha256": "7ab991c9ee0f0292644db74cd18fc4cc77c4960de452323e758ea4af9a5d5bcd",
+        "val_sha256": "8f8822372f1c9c1d6a17143caa8d2c907532fe52c637375414e19d163f133a53"
+      },
+      {
+        "fold": 4,
+        "fit_sha256": "55ee391b48b4635662bef3e2e77cb7ef5c472b5fa13d9433a2ee6bdfc83ac5cf",
+        "tune_sha256": "af9f512900e830f0bd094c6863ce57e733f355ea01f8469b69d165723672d188",
+        "val_sha256": "9fc6b59babd8e9f6e17ceee4be722bda0031493d3199bd1457845b5d289a1367"
+      }
+    ],
+    "balancing": [
+      {
+        "fold": 1,
+        "counts": {
+          "3": 4,
+          "4": 25,
+          "5": 277,
+          "6": 257,
+          "7": 80,
+          "8": 9
+        },
+        "weights": {
+          "3": 6.315527419594894,
+          "4": 2.5262109678379576,
+          "5": 0.7589265322876646,
+          "6": 0.7879035532007584,
+          "7": 1.412194862397802,
+          "8": 4.2103516130632626
+        }
+      },
+      {
+        "fold": 2,
+        "counts": {
+          "3": 5,
+          "4": 25,
+          "5": 277,
+          "6": 257,
+          "7": 80,
+          "8": 8
+        },
+        "weights": {
+          "3": 5.641730391514911,
+          "4": 2.523058533230769,
+          "5": 0.757979475096022,
+          "6": 0.7869203358606949,
+          "7": 1.4104325978787278,
+          "8": 4.460179495445153
+        }
+      },
+      {
+        "fold": 3,
+        "counts": {
+          "3": 5,
+          "4": 25,
+          "5": 276,
+          "6": 257,
+          "7": 81,
+          "8": 8
+        },
+        "weights": {
+          "3": 5.638930871978706,
+          "4": 2.5218065500333102,
+          "5": 0.7589745821076014,
+          "6": 0.7865298530299321,
+          "7": 1.4010036389073945,
+          "8": 4.457966280923015
+        }
+      },
+      {
+        "fold": 4,
+        "counts": {
+          "3": 5,
+          "4": 25,
+          "5": 276,
+          "6": 256,
+          "7": 81,
+          "8": 9
+        },
+        "weights": {
+          "3": 5.623666586735924,
+          "4": 2.514980154147149,
+          "5": 0.7569200783769595,
+          "6": 0.785931298170984,
+          "7": 1.3972111967484158,
+          "8": 4.191633590245248
+        }
+      }
+    ],
+    "evaluation_split": "test"
+  },
+  "resources": {
+    "peak_rss_mb": 528.109375,
+    "peak_cuda_mb": null
+  },
+  "source_run": "h1-catboost-weights-s42",
+  "source_commit": "7b0c15a19c403b04a6deb5dcb46c2393b9bf5c42",
+  "source_tracker_run": "10666906473f4e099879357c9453843b",
+  "source_resources": {
+    "peak_rss_mb": 533.65625,
+    "peak_cuda_mb": null
+  }
+}

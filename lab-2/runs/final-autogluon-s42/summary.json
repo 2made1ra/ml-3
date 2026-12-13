@@ -1,0 +1,119 @@
+{
+  "run_name": "final-autogluon-s42",
+  "finished_at": "2026-12-13T22:24:10",
+  "host": "MacBook-Air-Andrey.local",
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.10.0",
+  "git_commit": "ddf3880edb725f985271a9b286776db3198125e5",
+  "git_dirty": false,
+  "tracker_run": "b215d52f7f3644caae4ff16f4bae0edf",
+  "metrics": {
+    "train_time_sec": 40.627893208002206,
+    "fold_1_f1_macro": 0.26774091141833073,
+    "fold_2_f1_macro": 0.28297783949375455,
+    "fold_3_f1_macro": 0.30115926181250546,
+    "fold_4_f1_macro": 0.27377600708278,
+    "val_f1_macro": 0.28154310503415864,
+    "val_balanced_accuracy": 0.28388052187417767,
+    "val_f1_weighted": 0.5701286852667874,
+    "test_f1_macro": 0.2811755211633029,
+    "test_balanced_accuracy": 0.2858703047230279,
+    "test_f1_weighted": 0.584431632753563,
+    "inference_time_sec": 0.13220520899631083
+  },
+  "config": {
+    "project": "dl-lab-2",
+    "tracker": "mlflow",
+    "experiment": "final",
+    "variant": "autogluon",
+    "reference": "final/catboost-weights",
+    "seed": 42,
+    "smoke": false,
+    "budget_sec": 60,
+    "eval_metric": "log_loss",
+    "problem_type": "multiclass",
+    "tuning_data": "tune",
+    "feature_generator": "AutoMLPipelineFeatureGenerator (fit only)",
+    "presets": "medium_quality",
+    "num_cpus": 4,
+    "num_gpus": 0,
+    "fit_strategy": "sequential",
+    "num_bag_folds": 0,
+    "num_stack_levels": 0,
+    "dynamic_stacking": false,
+    "refit_full": false,
+    "calibrate": false,
+    "excluded_model_types": [
+      "FASTAI"
+    ],
+    "fit_weighted_ensemble": true,
+    "label_count_threshold": 1,
+    "random_state": 42
+  },
+  "env": {
+    "python": "3.12.12",
+    "packages": {
+      "lightautoml": "0.4.2",
+      "autogluon.tabular": "1.6.1",
+      "catboost": "1.2.10",
+      "lightgbm": "4.7.0",
+      "torch": "2.10.0",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "optuna": "4.9.0",
+      "mlflow": "3.17.2",
+      "psutil": "7.2.2",
+      "plotly": "7.2.0",
+      "packaging": "26.4",
+      "kagglehub": "1.0.3",
+      "imbalanced-learn": "0.14.0"
+    },
+    "uv_lock_sha256": "1a2d5dd80954237b439812550f266cdb27e20b355fd386596d758208bbe1ca49"
+  },
+  "data": {
+    "source": "uciml/red-wine-quality-cortez-et-al-2009/versions/2",
+    "csv_sha256": "d6a0d9bd24806944818795f22500c46cb6424cbff517aacda36595d3ed9b2daa",
+    "test_sha256": "35366037e4f88e90d1bccc3e3472089c47c791827e7e404f9499bc7b4ab351b9",
+    "folds": [
+      {
+        "fold": 1,
+        "fit_sha256": "e538165a93c80d9aeb81b09a97ce6679613f6aa4dd3abcacdc9ed801bf80f964",
+        "tune_sha256": "4bf84e8a3967c9f5628137e22596a1be0fe16622dee0786c490ccf317a29cffe",
+        "val_sha256": "7fb2109ccbe8a6dcf45e70ebdd1a2679e26b189319c8b850ea2fcab85bf19d41"
+      },
+      {
+        "fold": 2,
+        "fit_sha256": "60adfb22e972d8dc3335067b82deeaf613ddc0746dbf41d194ca18470f522468",
+        "tune_sha256": "cd5090ad6080652612ed50ce7d15dc5a2bbae4c70aff58beb3d0d2c33cc93c92",
+        "val_sha256": "6230b446569ac696927ba54ef363d67f6ce4b9d5ef5bbf13ce674a3749ce431d"
+      },
+      {
+        "fold": 3,
+        "fit_sha256": "8d51d0053a1cbc6ea91a67af08c18ca7f5f3d4b653d5cf1442a132f55644a9fb",
+        "tune_sha256": "7ab991c9ee0f0292644db74cd18fc4cc77c4960de452323e758ea4af9a5d5bcd",
+        "val_sha256": "8f8822372f1c9c1d6a17143caa8d2c907532fe52c637375414e19d163f133a53"
+      },
+      {
+        "fold": 4,
+        "fit_sha256": "55ee391b48b4635662bef3e2e77cb7ef5c472b5fa13d9433a2ee6bdfc83ac5cf",
+        "tune_sha256": "af9f512900e830f0bd094c6863ce57e733f355ea01f8469b69d165723672d188",
+        "val_sha256": "9fc6b59babd8e9f6e17ceee4be722bda0031493d3199bd1457845b5d289a1367"
+      }
+    ],
+    "evaluation_split": "test"
+  },
+  "resources": {
+    "peak_rss_mb": 647.46875,
+    "peak_cuda_mb": null
+  },
+  "source_run": "base-autogluon-s42",
+  "source_commit": "cd8feaab0579770812f539558566d087fb978fa8",
+  "source_tracker_run": "11f4cf9d9cf5465199e3bc47c160cea8",
+  "source_resources": {
+    "peak_rss_mb": 937.4375,
+    "peak_cuda_mb": null
+  }
+}
