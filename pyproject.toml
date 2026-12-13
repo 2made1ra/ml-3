@@ -1,7 +1,8 @@
-# uv workspace: каждая лаба — участник со своими зависимостями в lab-N/pyproject.toml,
-# uv.lock и .venv — одни на весь репозиторий.
+# Участники workspace используют общие uv.lock и .venv на Python 3.13.
+# Для LightAutoML в ЛР2 нужны отдельные зависимости на Python 3.12.
 [tool.uv.workspace]
 members = ["lab-*"]
+exclude = ["lab-2"]
 
 [dependency-groups]
 dev = [
