@@ -43,3 +43,19 @@
 | вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | lightautoml-no-tuned | 1 | 0.2737 | 0.2741 | 0.5664 | +0.00158 | 8.14 | 0278b1e |
+
+## h5 · [карточка](experiments/h5.md)
+
+Чем больше `val_f1_macro`, тем лучше. Референс — `base/autogluon`.
+
+| вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| autogluon | 1 | 0.2815 | 0.2839 | 0.5701 | +0 | 40.7 | 4a86dbc |
+
+## h6 · [карточка](experiments/h6.md)
+
+Чем больше `val_f1_macro`, тем лучше. Референс — `base/autogluon`.
+
+| вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| autogluon | 1 | 0.2789 | 0.2844 | 0.5654 | -0.00262 | 39.9 | 4a86dbc |

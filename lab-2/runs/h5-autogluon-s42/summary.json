@@ -1,0 +1,1672 @@
+{
+  "run_name": "h5-autogluon-s42",
+  "finished_at": "2026-12-13T22:04:52",
+  "host": "MacBook-Air-Andrey.local",
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.10.0",
+  "git_commit": "4a86dbcbc65b26a1228b8f63dc0cc8968b9cfd42",
+  "git_dirty": false,
+  "tracker_run": "b9a1e1c85f7940dfa5023d5bc72756b2",
+  "metrics": {
+    "train_time_sec": 40.733356874014135,
+    "prediction_time_sec": 0.14786595800251234,
+    "fold_1_f1_macro": 0.26774091141833073,
+    "fold_2_f1_macro": 0.28297783949375455,
+    "fold_3_f1_macro": 0.30115926181250546,
+    "fold_4_f1_macro": 0.27377600708278,
+    "val_f1_macro": 0.28154310503415864,
+    "val_balanced_accuracy": 0.28388052187417767,
+    "val_f1_weighted": 0.5701286852667874
+  },
+  "config": {
+    "project": "dl-lab-2",
+    "tracker": "mlflow",
+    "experiment": "h5",
+    "variant": "autogluon",
+    "reference": "base/autogluon",
+    "seed": 42,
+    "smoke": false,
+    "budget_sec": 180,
+    "eval_metric": "log_loss",
+    "problem_type": "multiclass",
+    "tuning_data": "tune",
+    "feature_generator": "AutoMLPipelineFeatureGenerator (fit only)",
+    "presets": "medium_quality",
+    "num_cpus": 4,
+    "num_gpus": 0,
+    "fit_strategy": "sequential",
+    "num_bag_folds": 0,
+    "num_stack_levels": 0,
+    "dynamic_stacking": false,
+    "refit_full": false,
+    "calibrate": false,
+    "excluded_model_types": [
+      "FASTAI"
+    ],
+    "fit_weighted_ensemble": true,
+    "label_count_threshold": 1,
+    "random_state": 42
+  },
+  "env": {
+    "python": "3.12.12",
+    "packages": {
+      "lightautoml": "0.4.2",
+      "autogluon.tabular": "1.6.1",
+      "catboost": "1.2.10",
+      "lightgbm": "4.7.0",
+      "torch": "2.10.0",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "optuna": "4.9.0",
+      "mlflow": "3.17.2",
+      "psutil": "7.2.2",
+      "plotly": "7.2.0",
+      "packaging": "26.4",
+      "kagglehub": "1.0.3",
+      "imbalanced-learn": "0.14.0"
+    },
+    "uv_lock_sha256": "1a2d5dd80954237b439812550f266cdb27e20b355fd386596d758208bbe1ca49"
+  },
+  "data": {
+    "source": "uciml/red-wine-quality-cortez-et-al-2009/versions/2",
+    "csv_sha256": "d6a0d9bd24806944818795f22500c46cb6424cbff517aacda36595d3ed9b2daa",
+    "test_sha256": "35366037e4f88e90d1bccc3e3472089c47c791827e7e404f9499bc7b4ab351b9",
+    "folds": [
+      {
+        "fold": 1,
+        "fit_sha256": "e538165a93c80d9aeb81b09a97ce6679613f6aa4dd3abcacdc9ed801bf80f964",
+        "tune_sha256": "4bf84e8a3967c9f5628137e22596a1be0fe16622dee0786c490ccf317a29cffe",
+        "val_sha256": "7fb2109ccbe8a6dcf45e70ebdd1a2679e26b189319c8b850ea2fcab85bf19d41"
+      },
+      {
+        "fold": 2,
+        "fit_sha256": "60adfb22e972d8dc3335067b82deeaf613ddc0746dbf41d194ca18470f522468",
+        "tune_sha256": "cd5090ad6080652612ed50ce7d15dc5a2bbae4c70aff58beb3d0d2c33cc93c92",
+        "val_sha256": "6230b446569ac696927ba54ef363d67f6ce4b9d5ef5bbf13ce674a3749ce431d"
+      },
+      {
+        "fold": 3,
+        "fit_sha256": "8d51d0053a1cbc6ea91a67af08c18ca7f5f3d4b653d5cf1442a132f55644a9fb",
+        "tune_sha256": "7ab991c9ee0f0292644db74cd18fc4cc77c4960de452323e758ea4af9a5d5bcd",
+        "val_sha256": "8f8822372f1c9c1d6a17143caa8d2c907532fe52c637375414e19d163f133a53"
+      },
+      {
+        "fold": 4,
+        "fit_sha256": "55ee391b48b4635662bef3e2e77cb7ef5c472b5fa13d9433a2ee6bdfc83ac5cf",
+        "tune_sha256": "af9f512900e830f0bd094c6863ce57e733f355ea01f8469b69d165723672d188",
+        "val_sha256": "9fc6b59babd8e9f6e17ceee4be722bda0031493d3199bd1457845b5d289a1367"
+      }
+    ]
+  },
+  "resources": {
+    "peak_rss_mb": 948.953125,
+    "peak_cuda_mb": null
+  },
+  "autogluon": [
+    {
+      "fold": 1,
+      "class_labels": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "feature_metadata_in": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "feature_metadata": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "model_features": {
+        "LightGBMXT": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBM": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "CatBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "XGBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "NeuralNetTorch": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBMLarge": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ]
+      },
+      "trained": [
+        "LightGBMXT",
+        "LightGBM",
+        "RandomForestGini",
+        "RandomForestEntr",
+        "CatBoost",
+        "ExtraTreesGini",
+        "ExtraTreesEntr",
+        "XGBoost",
+        "NeuralNetTorch",
+        "LightGBMLarge",
+        "WeightedEnsemble_L2"
+      ],
+      "leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": -0.9095998487268798,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.056973934173583984,
+          "fit_time": 2.3691580295562744,
+          "pred_time_val_marginal": 0.00040912628173828125,
+          "fit_time_marginal": 0.03478193283081055,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 11
+        },
+        {
+          "model": "NeuralNetTorch",
+          "score_val": -0.9280245960615058,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0020568370819091797,
+          "fit_time": 1.0265190601348877,
+          "pred_time_val_marginal": 0.0020568370819091797,
+          "fit_time_marginal": 1.0265190601348877,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 9
+        },
+        {
+          "model": "ExtraTreesGini",
+          "score_val": -0.9391534562364211,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.02662491798400879,
+          "fit_time": 0.1628730297088623,
+          "pred_time_val_marginal": 0.02662491798400879,
+          "fit_time_marginal": 0.1628730297088623,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 6
+        },
+        {
+          "model": "LightGBMXT",
+          "score_val": -0.9406505476098302,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0010960102081298828,
+          "fit_time": 0.9622189998626709,
+          "pred_time_val_marginal": 0.0010960102081298828,
+          "fit_time_marginal": 0.9622189998626709,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        },
+        {
+          "model": "ExtraTreesEntr",
+          "score_val": -0.9408137156075325,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026592016220092773,
+          "fit_time": 0.16227197647094727,
+          "pred_time_val_marginal": 0.026592016220092773,
+          "fit_time_marginal": 0.16227197647094727,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 7
+        },
+        {
+          "model": "RandomForestGini",
+          "score_val": -0.9485295081708586,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.02678704261779785,
+          "fit_time": 0.18276500701904297,
+          "pred_time_val_marginal": 0.02678704261779785,
+          "fit_time_marginal": 0.18276500701904297,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "CatBoost",
+          "score_val": -0.9721953017637475,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0007159709930419922,
+          "fit_time": 0.6132059097290039,
+          "pred_time_val_marginal": 0.0007159709930419922,
+          "fit_time_marginal": 0.6132059097290039,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 5
+        },
+        {
+          "model": "LightGBM",
+          "score_val": -1.0093281506542913,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0009038448333740234,
+          "fit_time": 1.5458869934082031,
+          "pred_time_val_marginal": 0.0009038448333740234,
+          "fit_time_marginal": 1.5458869934082031,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "RandomForestEntr",
+          "score_val": -1.01371497421009,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.02667403221130371,
+          "fit_time": 0.16936874389648438,
+          "pred_time_val_marginal": 0.02667403221130371,
+          "fit_time_marginal": 0.16936874389648438,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 4
+        },
+        {
+          "model": "LightGBMLarge",
+          "score_val": -1.0489448782189372,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0016260147094726562,
+          "fit_time": 4.663464069366455,
+          "pred_time_val_marginal": 0.0016260147094726562,
+          "fit_time_marginal": 4.663464069366455,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 10
+        },
+        {
+          "model": "XGBoost",
+          "score_val": -1.0710542107790963,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0009620189666748047,
+          "fit_time": 0.642888069152832,
+          "pred_time_val_marginal": 0.0009620189666748047,
+          "fit_time_marginal": 0.642888069152832,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 8
+        }
+      ],
+      "best_model": "WeightedEnsemble_L2",
+      "ensemble": {
+        "LightGBMXT": 0.13043478260869565,
+        "RandomForestGini": 0.17391304347826086,
+        "ExtraTreesGini": 0.13043478260869565,
+        "NeuralNetTorch": 0.5652173913043478
+      },
+      "failed": [],
+      "skipped": []
+    },
+    {
+      "fold": 2,
+      "class_labels": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "feature_metadata_in": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "feature_metadata": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "model_features": {
+        "LightGBMXT": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBM": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "CatBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "XGBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "NeuralNetTorch": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBMLarge": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ]
+      },
+      "trained": [
+        "LightGBMXT",
+        "LightGBM",
+        "RandomForestGini",
+        "RandomForestEntr",
+        "CatBoost",
+        "ExtraTreesGini",
+        "ExtraTreesEntr",
+        "XGBoost",
+        "NeuralNetTorch",
+        "LightGBMLarge",
+        "WeightedEnsemble_L2"
+      ],
+      "leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": -0.8878693688068136,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0031843185424804688,
+          "fit_time": 1.1769075393676758,
+          "pred_time_val_marginal": 0.0003662109375,
+          "fit_time_marginal": 0.03471016883850098,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 11
+        },
+        {
+          "model": "NeuralNetTorch",
+          "score_val": -0.8997051910566173,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0021660327911376953,
+          "fit_time": 0.46266818046569824,
+          "pred_time_val_marginal": 0.0021660327911376953,
+          "fit_time_marginal": 0.46266818046569824,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 9
+        },
+        {
+          "model": "CatBoost",
+          "score_val": -0.915281706494223,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0006520748138427734,
+          "fit_time": 0.6795291900634766,
+          "pred_time_val_marginal": 0.0006520748138427734,
+          "fit_time_marginal": 0.6795291900634766,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 5
+        },
+        {
+          "model": "LightGBMXT",
+          "score_val": -0.925352981473489,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0012087821960449219,
+          "fit_time": 0.974506139755249,
+          "pred_time_val_marginal": 0.0012087821960449219,
+          "fit_time_marginal": 0.974506139755249,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        },
+        {
+          "model": "RandomForestGini",
+          "score_val": -0.9388152224512372,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.024409055709838867,
+          "fit_time": 0.16144585609436035,
+          "pred_time_val_marginal": 0.024409055709838867,
+          "fit_time_marginal": 0.16144585609436035,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "ExtraTreesGini",
+          "score_val": -0.9398304391057214,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.025783061981201172,
+          "fit_time": 0.16199803352355957,
+          "pred_time_val_marginal": 0.025783061981201172,
+          "fit_time_marginal": 0.16199803352355957,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 6
+        },
+        {
+          "model": "ExtraTreesEntr",
+          "score_val": -0.9494098027529201,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026583194732666016,
+          "fit_time": 0.16295289993286133,
+          "pred_time_val_marginal": 0.026583194732666016,
+          "fit_time_marginal": 0.16295289993286133,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 7
+        },
+        {
+          "model": "LightGBM",
+          "score_val": -0.9594650668774741,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0011489391326904297,
+          "fit_time": 1.6362278461456299,
+          "pred_time_val_marginal": 0.0011489391326904297,
+          "fit_time_marginal": 1.6362278461456299,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "XGBoost",
+          "score_val": -0.9785012657456439,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0010669231414794922,
+          "fit_time": 0.6431939601898193,
+          "pred_time_val_marginal": 0.0010669231414794922,
+          "fit_time_marginal": 0.6431939601898193,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 8
+        },
+        {
+          "model": "RandomForestEntr",
+          "score_val": -1.0138513776519789,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.024160146713256836,
+          "fit_time": 0.1733241081237793,
+          "pred_time_val_marginal": 0.024160146713256836,
+          "fit_time_marginal": 0.1733241081237793,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 4
+        },
+        {
+          "model": "LightGBMLarge",
+          "score_val": -1.021318279148409,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0016300678253173828,
+          "fit_time": 4.6749958992004395,
+          "pred_time_val_marginal": 0.0016300678253173828,
+          "fit_time_marginal": 4.6749958992004395,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 10
+        }
+      ],
+      "best_model": "WeightedEnsemble_L2",
+      "ensemble": {
+        "CatBoost": 0.3888888888888889,
+        "NeuralNetTorch": 0.6111111111111112
+      },
+      "failed": [],
+      "skipped": []
+    },
+    {
+      "fold": 3,
+      "class_labels": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "feature_metadata_in": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "feature_metadata": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "model_features": {
+        "LightGBMXT": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBM": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "CatBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "XGBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "NeuralNetTorch": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBMLarge": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ]
+      },
+      "trained": [
+        "LightGBMXT",
+        "LightGBM",
+        "RandomForestGini",
+        "RandomForestEntr",
+        "CatBoost",
+        "ExtraTreesGini",
+        "ExtraTreesEntr",
+        "XGBoost",
+        "NeuralNetTorch",
+        "LightGBMLarge",
+        "WeightedEnsemble_L2"
+      ],
+      "leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": -0.9465345449079026,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.03046584129333496,
+          "fit_time": 2.500373363494873,
+          "pred_time_val_marginal": 0.00036787986755371094,
+          "fit_time_marginal": 0.0350801944732666,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 11
+        },
+        {
+          "model": "CatBoost",
+          "score_val": -0.9629562358140002,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0006649494171142578,
+          "fit_time": 0.7485499382019043,
+          "pred_time_val_marginal": 0.0006649494171142578,
+          "fit_time_marginal": 0.7485499382019043,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 5
+        },
+        {
+          "model": "NeuralNetTorch",
+          "score_val": -0.9680786091268717,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.002238035202026367,
+          "fit_time": 0.43088793754577637,
+          "pred_time_val_marginal": 0.002238035202026367,
+          "fit_time_marginal": 0.43088793754577637,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 9
+        },
+        {
+          "model": "LightGBMXT",
+          "score_val": -0.9717746240644227,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0016109943389892578,
+          "fit_time": 1.1133770942687988,
+          "pred_time_val_marginal": 0.0016109943389892578,
+          "fit_time_marginal": 1.1133770942687988,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        },
+        {
+          "model": "ExtraTreesGini",
+          "score_val": -0.9860448244542562,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0265960693359375,
+          "fit_time": 0.16059017181396484,
+          "pred_time_val_marginal": 0.0265960693359375,
+          "fit_time_marginal": 0.16059017181396484,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 6
+        },
+        {
+          "model": "RandomForestEntr",
+          "score_val": -0.9871469049416337,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.025583982467651367,
+          "fit_time": 0.17247819900512695,
+          "pred_time_val_marginal": 0.025583982467651367,
+          "fit_time_marginal": 0.17247819900512695,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 4
+        },
+        {
+          "model": "RandomForestGini",
+          "score_val": -0.9899154264279554,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026624202728271484,
+          "fit_time": 0.16319823265075684,
+          "pred_time_val_marginal": 0.026624202728271484,
+          "fit_time_marginal": 0.16319823265075684,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "LightGBM",
+          "score_val": -1.0079970942422523,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0010650157928466797,
+          "fit_time": 1.5793349742889404,
+          "pred_time_val_marginal": 0.0010650157928466797,
+          "fit_time_marginal": 1.5793349742889404,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "ExtraTreesEntr",
+          "score_val": -1.0623913505619236,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.025307893753051758,
+          "fit_time": 0.16039490699768066,
+          "pred_time_val_marginal": 0.025307893753051758,
+          "fit_time_marginal": 0.16039490699768066,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 7
+        },
+        {
+          "model": "LightGBMLarge",
+          "score_val": -1.0695223373636733,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0015418529510498047,
+          "fit_time": 4.676744222640991,
+          "pred_time_val_marginal": 0.0015418529510498047,
+          "fit_time_marginal": 4.676744222640991,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 10
+        },
+        {
+          "model": "XGBoost",
+          "score_val": -1.0701834738974594,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0010499954223632812,
+          "fit_time": 0.6493072509765625,
+          "pred_time_val_marginal": 0.0010499954223632812,
+          "fit_time_marginal": 0.6493072509765625,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 8
+        }
+      ],
+      "best_model": "WeightedEnsemble_L2",
+      "ensemble": {
+        "LightGBMXT": 0.25,
+        "RandomForestEntr": 0.0625,
+        "CatBoost": 0.3125,
+        "NeuralNetTorch": 0.375
+      },
+      "failed": [],
+      "skipped": []
+    },
+    {
+      "fold": 4,
+      "class_labels": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "feature_metadata_in": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "feature_metadata": {
+        "fixed acidity": [
+          "float",
+          []
+        ],
+        "volatile acidity": [
+          "float",
+          []
+        ],
+        "citric acid": [
+          "float",
+          []
+        ],
+        "residual sugar": [
+          "float",
+          []
+        ],
+        "chlorides": [
+          "float",
+          []
+        ],
+        "free sulfur dioxide": [
+          "float",
+          []
+        ],
+        "total sulfur dioxide": [
+          "float",
+          []
+        ],
+        "density": [
+          "float",
+          []
+        ],
+        "pH": [
+          "float",
+          []
+        ],
+        "sulphates": [
+          "float",
+          []
+        ],
+        "alcohol": [
+          "float",
+          []
+        ]
+      },
+      "model_features": {
+        "LightGBMXT": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBM": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "RandomForestEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "CatBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesGini": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "ExtraTreesEntr": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "XGBoost": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "NeuralNetTorch": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ],
+        "LightGBMLarge": [
+          "fixed acidity",
+          "volatile acidity",
+          "citric acid",
+          "residual sugar",
+          "chlorides",
+          "free sulfur dioxide",
+          "total sulfur dioxide",
+          "density",
+          "pH",
+          "sulphates",
+          "alcohol"
+        ]
+      },
+      "trained": [
+        "LightGBMXT",
+        "LightGBM",
+        "RandomForestGini",
+        "RandomForestEntr",
+        "CatBoost",
+        "ExtraTreesGini",
+        "ExtraTreesEntr",
+        "XGBoost",
+        "NeuralNetTorch",
+        "LightGBMLarge",
+        "WeightedEnsemble_L2"
+      ],
+      "leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": -0.9745829597131028,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.05657649040222168,
+          "fit_time": 1.8255457878112793,
+          "pred_time_val_marginal": 0.000392913818359375,
+          "fit_time_marginal": 0.03588676452636719,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 11
+        },
+        {
+          "model": "ExtraTreesEntr",
+          "score_val": -0.992426309998172,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026571989059448242,
+          "fit_time": 0.1613156795501709,
+          "pred_time_val_marginal": 0.026571989059448242,
+          "fit_time_marginal": 0.1613156795501709,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 7
+        },
+        {
+          "model": "RandomForestEntr",
+          "score_val": -0.9937246227045277,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026468753814697266,
+          "fit_time": 0.16349220275878906,
+          "pred_time_val_marginal": 0.026468753814697266,
+          "fit_time_marginal": 0.16349220275878906,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 4
+        },
+        {
+          "model": "LightGBMXT",
+          "score_val": -1.0006631263669141,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0009427070617675781,
+          "fit_time": 0.9164590835571289,
+          "pred_time_val_marginal": 0.0009427070617675781,
+          "fit_time_marginal": 0.9164590835571289,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        },
+        {
+          "model": "ExtraTreesGini",
+          "score_val": -1.0025890950871945,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026295900344848633,
+          "fit_time": 0.16351628303527832,
+          "pred_time_val_marginal": 0.026295900344848633,
+          "fit_time_marginal": 0.16351628303527832,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 6
+        },
+        {
+          "model": "NeuralNetTorch",
+          "score_val": -1.008051434062779,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0022001266479492188,
+          "fit_time": 0.5483920574188232,
+          "pred_time_val_marginal": 0.0022001266479492188,
+          "fit_time_marginal": 0.5483920574188232,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 9
+        },
+        {
+          "model": "CatBoost",
+          "score_val": -1.0118438074430467,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0005929470062255859,
+          "fit_time": 0.5613970756530762,
+          "pred_time_val_marginal": 0.0005929470062255859,
+          "fit_time_marginal": 0.5613970756530762,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 5
+        },
+        {
+          "model": "RandomForestGini",
+          "score_val": -1.013291631591318,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.026654958724975586,
+          "fit_time": 0.1611781120300293,
+          "pred_time_val_marginal": 0.026654958724975586,
+          "fit_time_marginal": 0.1611781120300293,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "LightGBM",
+          "score_val": -1.0348144319531307,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0008199214935302734,
+          "fit_time": 1.5616786479949951,
+          "pred_time_val_marginal": 0.0008199214935302734,
+          "fit_time_marginal": 1.5616786479949951,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "LightGBMLarge",
+          "score_val": -1.0879682581108525,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0011577606201171875,
+          "fit_time": 4.574663877487183,
+          "pred_time_val_marginal": 0.0011577606201171875,
+          "fit_time_marginal": 4.574663877487183,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 10
+        },
+        {
+          "model": "XGBoost",
+          "score_val": -1.1051978944048453,
+          "eval_metric": "log_loss",
+          "pred_time_val": 0.0009708404541015625,
+          "fit_time": 0.6462197303771973,
+          "pred_time_val_marginal": 0.0009708404541015625,
+          "fit_time_marginal": 0.6462197303771973,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 8
+        }
+      ],
+      "best_model": "WeightedEnsemble_L2",
+      "ensemble": {
+        "LightGBMXT": 0.047619047619047616,
+        "RandomForestEntr": 0.2857142857142857,
+        "ExtraTreesEntr": 0.2857142857142857,
+        "NeuralNetTorch": 0.38095238095238093
+      },
+      "failed": [],
+      "skipped": []
+    }
+  ]
+}
