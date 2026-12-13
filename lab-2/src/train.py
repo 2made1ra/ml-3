@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier
 
-from src.config import LABELS, METRIC, N_FOLDS, Config, parse_cli
+from src.config import AUTOGLUON_BUDGETS, LABELS, METRIC, N_FOLDS, Config, parse_cli
 from src.data import DATASET, TARGET, Fold, fingerprint, load_splits, prepare_fit
 from src.plots import plot_confusion
 from src.report import classification_metrics
@@ -25,8 +25,19 @@ def _check_variant(cfg: Config) -> None:
         ("h2", "catboost-smote", "base/catboost"),
         ("h3", "lightautoml-budget", "base/lightautoml"),
         ("h4", "lightautoml-no-tuned", "base/lightautoml"),
+        ("h5", "autogluon", "base/autogluon"),
+        ("h6", "autogluon", "base/autogluon"),
     }:
         raise ValueError("Сочетание --exp, --variant и --ref не соответствует плану эксперимента")
+    if cfg.is_autogluon:
+        full_budget, smoke_budget = AUTOGLUON_BUDGETS[cfg.experiment]
+        budget = smoke_budget if cfg.smoke else full_budget
+        ensemble = cfg.experiment != "h6"
+        if (cfg.budget_sec, cfg.fit_weighted_ensemble) != (budget, ensemble):
+            raise ValueError(
+                f"Для {cfg.experiment}/autogluon нужны budget_sec={budget} "
+                f"и fit_weighted_ensemble={str(ensemble).lower()}"
+            )
 
 
 def _fit(cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, steps: int | None = None):

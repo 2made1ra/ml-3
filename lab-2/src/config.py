@@ -12,6 +12,7 @@ N_FOLDS = 4
 LABELS = [3, 4, 5, 6, 7, 8]
 # усложнение: на Mac дочерние процессы joblib при подборе ролей не нашли libomp.
 LAMA_READER_JOBS = 1
+AUTOGLUON_BUDGETS = {"base": (60, 5), "h5": (180, 15), "h6": (60, 5)}  # полный и smoke
 
 
 @dataclass
@@ -56,7 +57,7 @@ class Config:
         elif self.is_autogluon:
             self.eval_metric = "log_loss"
             if self.budget_sec is None:
-                self.budget_sec = 60
+                self.budget_sec = AUTOGLUON_BUDGETS["base"][0]
             if self.budget_sec <= 0:
                 raise ValueError("Лимит AutoGluon должен быть положительным")
         else:
@@ -153,6 +154,16 @@ class Config:
         cfg = self
         for item in items:
             key, value = item.split("=", 1)
+            if (
+                cfg.is_autogluon
+                and key == "fit_weighted_ensemble"
+                and value.lower()
+                not in {
+                    "true",
+                    "false",
+                }
+            ):
+                raise ValueError("Для fit_weighted_ensemble укажите true или false")
             field_type = type(getattr(cfg, key))
             # bool("False") is True, поэтому bool разбирается явно
             parsed = value.lower() == "true" if field_type is bool else field_type(value)
@@ -164,6 +175,12 @@ class Config:
         if not is_smoke():
             return self
         limit = 15 if self.variant == "lightautoml-budget" else 5
+        if self.is_autogluon and self.experiment in AUTOGLUON_BUDGETS:
+            full_budget, limit = AUTOGLUON_BUDGETS[self.experiment]
+            if self.budget_sec != full_budget:
+                raise ValueError(
+                    f"Для {self.experiment}/autogluon задайте budget_sec={full_budget}"
+                )
         # Сохраняем все строки, чтобы не потерять редкие классы.
         return replace(
             self,
