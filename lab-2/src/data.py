@@ -2,14 +2,17 @@
 
 import hashlib
 import json
+from math import floor, sqrt
 from pathlib import Path
 from shutil import copyfile
 
 import numpy as np
 import pandas as pd
+from imblearn.over_sampling import SMOTE
 from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.preprocessing import StandardScaler
 
-from src.config import LABELS, N_FOLDS
+from src.config import LABELS, N_FOLDS, Config
 
 DATASET = "uciml/red-wine-quality-cortez-et-al-2009/versions/2"
 CSV_PATH = Path("data/winequality-red.csv")
@@ -40,6 +43,57 @@ def unique_profiles(raw: pd.DataFrame) -> pd.DataFrame:
     if raw.groupby(features)[TARGET].nunique().gt(1).any():
         raise ValueError("У одинаковых профилей разные оценки")
     return raw.drop_duplicates(features, keep="first")
+
+
+def _partial_smote(cfg: Config, fit: pd.DataFrame, counts: dict[int, int]) -> pd.DataFrame:
+    targets = {
+        c: min(cfg.smote_max_multiplier * counts[c], floor(sqrt(counts[c] * counts[5]) + 0.5))
+        for c in (3, 4, 7, 8)
+    }
+    # усложнение: для поиска соседей выравниваем шкалы признаков только внутри fit.
+    features = fit.drop(columns=TARGET)
+    scaler = StandardScaler()
+    scaled = scaler.fit_transform(features.to_numpy())
+    smote = SMOTE(
+        sampling_strategy=targets, k_neighbors=cfg.smote_k_neighbors, random_state=cfg.seed
+    )
+    x, y = smote.fit_resample(scaled, fit[TARGET].to_numpy())
+    # Исходные измерения сохраняем точно, отрицательные индексы отличают новые строки от CSV.
+    synthetic = pd.DataFrame(
+        scaler.inverse_transform(x[len(fit) :]),
+        columns=features.columns,
+        index=pd.RangeIndex(len(fit) - len(y), 0),
+    )
+    synthetic[TARGET] = y[len(fit) :]
+    return pd.concat([fit, synthetic])
+
+
+def prepare_fit(cfg: Config, fit: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series | None, dict]:
+    """Возвращает обучающую выборку, веса строк и статистику балансировки текущего фолда."""
+    if cfg.variant == "catboost":
+        return fit, None, {}
+
+    counts = fit[TARGET].value_counts().sort_index()
+    if cfg.variant == "catboost-weights":
+        # усложнение: меняем вклад классов только в fit, сохраняя средний вес строки равным 1.
+        weights = counts.astype(float).pow(-cfg.weight_power)
+        weights /= (counts * weights).sum() / len(fit)
+        return (
+            fit,
+            fit[TARGET].map(weights),
+            {"counts": counts.to_dict(), "weights": weights.to_dict()},
+        )
+    if cfg.variant == "catboost-smote":
+        combined = _partial_smote(cfg, fit, counts.to_dict())
+        return (
+            combined,
+            None,
+            {
+                "counts": counts.to_dict(),
+                "resampled_counts": combined[TARGET].value_counts().sort_index().to_dict(),
+            },
+        )
+    raise ValueError(f"Неизвестный вариант CatBoost: {cfg.variant}")
 
 
 def _index_hash(part: pd.DataFrame) -> str:

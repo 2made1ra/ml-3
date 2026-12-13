@@ -38,6 +38,11 @@ class Config:
     eval_metric: str = "MultiClass"
     use_best_model: bool = True
 
+    # Балансировка обучающей выборки в H1 и H2
+    weight_power: float = 0.5
+    smote_max_multiplier: int = 2
+    smote_k_neighbors: int = 2
+
     @property
     def run_name(self) -> str:
         """Имя рана <experiment>-<variant>-s<seed>, у smoke — с суффиксом -smoke."""

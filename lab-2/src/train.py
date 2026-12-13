@@ -1,4 +1,4 @@
-"""Исходный CatBoost на общих фолдах Wine Quality."""
+"""Обучение CatBoost с исходными частотами, весами или частичным SMOTE."""
 
 from pathlib import Path
 from time import perf_counter
@@ -8,7 +8,7 @@ import pandas as pd
 from catboost import CatBoostClassifier
 
 from src.config import LABELS, METRIC, N_FOLDS, Config, parse_cli
-from src.data import DATASET, TARGET, Fold, fingerprint, load_splits
+from src.data import DATASET, TARGET, Fold, fingerprint, load_splits, prepare_fit
 from src.plots import plot_confusion
 from src.report import classification_metrics
 from src.results import check_new_run, save_run
@@ -17,11 +17,18 @@ from src.utils import seed_everything
 
 
 def _check_variant(cfg: Config) -> None:
-    if (cfg.experiment, cfg.variant) != ("base", "catboost"):
-        raise ValueError("На этом этапе доступен только --exp base --variant catboost")
+    if (cfg.experiment, cfg.variant, cfg.reference) not in {
+        ("base", "catboost", ""),
+        ("h1", "catboost-weights", "base/catboost"),
+        ("h2", "catboost-smote", "base/catboost"),
+    }:
+        raise ValueError("Сочетание --exp, --variant и --ref не соответствует плану эксперимента")
 
 
 def _fit(cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, steps: int | None = None):
+    start = perf_counter()
+    prepared, weights, metadata = prepare_fit(cfg, fit)
+    preparation_time = perf_counter() - start
     model = CatBoostClassifier(
         iterations=cfg.iterations if steps is None else steps,
         depth=cfg.depth,
@@ -35,17 +42,19 @@ def _fit(cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, steps: int | None =
         allow_writing_files=False,
         verbose=False,
     )
-    x, y = fit.drop(columns=TARGET), fit[TARGET]
+    x, y = prepared.drop(columns=TARGET), prepared[TARGET]
     eval_set = tune.drop(columns=TARGET), tune[TARGET]
     start = perf_counter()
     model.fit(
         x,
         y,
+        # усложнение: в H1 взвешиваем только fit, чтобы критерий остановки на tune остался общим.
+        sample_weight=weights,
         eval_set=eval_set,
         early_stopping_rounds=cfg.early_stopping_rounds if steps is None else None,
         use_best_model=cfg.use_best_model and steps is None,
     )
-    return model, perf_counter() - start
+    return model, perf_counter() - start, preparation_time, metadata
 
 
 def _probabilities(model: CatBoostClassifier, features: pd.DataFrame) -> pd.DataFrame:
@@ -76,10 +85,16 @@ def _predict_val(model: CatBoostClassifier, val: pd.DataFrame, fold: int) -> pd.
 def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tracker):
     predictions = []
     curves = {}
+    balancing = []
     metrics = {"train_time_sec": 0.0}
     for i, (fit, tune, val) in enumerate(folds, 1):
         name = f"fold_{i}"
-        model, elapsed = _fit(cfg, fit, tune)
+        model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune)
+        if metadata:
+            balancing.append({"fold": i, **metadata})
+            metrics["preparation_time_sec"] = (
+                metrics.get("preparation_time_sec", 0.0) + preparation_time
+            )
         # усложнение: сохраняем все четыре модели, чтобы усреднять вероятности для новых объектов.
         model.save_model(str(directory / f"{name}.cbm"))
         pred = _predict_val(model, val, i)
@@ -108,6 +123,7 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
         history.rename_axis("epoch").reset_index(),
         metrics,
         oof.rename_axis("row_id").reset_index(),
+        balancing,
     )
 
 
@@ -122,7 +138,10 @@ def train(cfg: Config) -> dict:
     tracker = init_tracker(cfg)
     status = "FAILED"
     try:
-        history, metrics, predictions = _cross_validate(cfg, folds, directory, tracker)
+        history, metrics, predictions, balancing = _cross_validate(cfg, folds, directory, tracker)
+        data = fingerprint(folds, test)
+        if balancing:
+            data["balancing"] = balancing
         tracker.summary(metrics)
         run_dir = save_run(
             cfg,
@@ -131,7 +150,7 @@ def train(cfg: Config) -> dict:
             predictions,
             device="cpu",
             tracker_run=tracker.run_ref,
-            data=fingerprint(folds, test),
+            data=data,
         )
         tracker.log_artifacts(run_dir)
         if tracker.backend == "mlflow":
@@ -151,11 +170,13 @@ def benchmark(cfg: Config, steps: int) -> None:
     seed_everything(cfg.seed)
     folds, _ = load_splits(cfg.seed)
     fit, tune, _ = folds[0]
-    model, elapsed = _fit(cfg, fit, tune, steps)
+    model, elapsed, preparation_time, metadata = _fit(cfg, fit, tune, steps)
     if model.tree_count_ != steps:
         raise ValueError("Число обученных деревьев не совпало с заданным")
     per_tree = elapsed / steps
     estimate = per_tree * cfg.iterations * N_FOLDS
+    if metadata:
+        print(f"Подготовка fit первого фолда заняла {preparation_time:.3f} с")
     print(f"Деревьев {steps}, обучение {elapsed:.3f} с, {per_tree:.6f} с на дерево")
     print(f"Оценка для {N_FOLDS} фолдов по {cfg.iterations} деревьев — {estimate:.2f} с")
 
