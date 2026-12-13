@@ -22,6 +22,8 @@ def _check_variant(cfg: Config) -> None:
         ("base", "lightautoml", ""),
         ("h1", "catboost-weights", "base/catboost"),
         ("h2", "catboost-smote", "base/catboost"),
+        ("h3", "lightautoml-budget", "base/lightautoml"),
+        ("h4", "lightautoml-no-tuned", "base/lightautoml"),
     }:
         raise ValueError("Сочетание --exp, --variant и --ref не соответствует плану эксперимента")
 
@@ -113,7 +115,7 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
     for i, fold in enumerate(folds, 1):
         fit, tune, val = fold
         name = f"fold_{i}"
-        if cfg.variant == "lightautoml":
+        if cfg.is_lightautoml:
             from src.lightautoml import fit_fold
 
             probs, stats, metadata = fit_fold(cfg, fit, tune, val, directory / f"{name}.joblib")
@@ -171,7 +173,7 @@ def train(cfg: Config) -> dict:
     try:
         history, metrics, predictions, details = _cross_validate(cfg, folds, directory, tracker)
         data = fingerprint(folds, test)
-        if details and cfg.variant != "lightautoml":
+        if details and not cfg.is_lightautoml:
             data["balancing"] = details
         tracker.summary(metrics)
         run_dir = save_run(
@@ -182,7 +184,7 @@ def train(cfg: Config) -> dict:
             device="cpu",
             tracker_run=tracker.run_ref,
             data=data,
-            lightautoml=details if cfg.variant == "lightautoml" else None,
+            lightautoml=details if cfg.is_lightautoml else None,
         )
         tracker.log_artifacts(run_dir)
         if tracker.backend == "mlflow":
@@ -202,7 +204,7 @@ def benchmark(cfg: Config, steps: int) -> None:
     seed_everything(cfg.seed)
     folds, _ = load_splits(cfg.seed)
     fit, tune, _ = folds[0]
-    if cfg.variant == "lightautoml":
+    if cfg.is_lightautoml:
         from src.lightautoml import benchmark as benchmark_lightautoml
 
         benchmark_lightautoml(cfg, fit, tune, steps)

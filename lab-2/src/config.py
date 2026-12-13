@@ -27,7 +27,7 @@ class Config:
     seed: int = 42
     smoke: bool = False  # урезанный прогон SMOKE=1
 
-    budget_sec: int = 60  # лимит поиска LightAutoML на один фолд
+    budget_sec: int | None = None  # лимит поиска LightAutoML на один фолд
     thread_count: int = 4
     loss_function: str = "MultiClass"
     eval_metric: str = "MultiClass"
@@ -46,17 +46,31 @@ class Config:
     smote_k_neighbors: int = 2
 
     def __post_init__(self) -> None:
-        if self.variant == "lightautoml":
+        if self.is_lightautoml:
             self.loss_function = self.eval_metric = "crossentropy"
+            if self.budget_sec is None:
+                self.budget_sec = 180 if self.variant == "lightautoml-budget" else 60
             if self.budget_sec <= 0:
                 raise ValueError("Лимит поиска LightAutoML должен быть положительным")
         else:
             self.budget_sec = 0
 
+    @property
+    def is_lightautoml(self) -> bool:
+        """Определяет, обучается ли в этом варианте LightAutoML."""
+        return self.variant in {"lightautoml", "lightautoml-budget", "lightautoml-no-tuned"}
+
+    @property
+    def use_algos(self) -> str | list[list[str]]:
+        """Возвращает набор кандидатов LightAutoML для текущего варианта."""
+        if self.variant == "lightautoml-no-tuned":
+            return [["lgb", "linear_l2", "cb"]]
+        return "auto"
+
     def parameters(self) -> dict:
         """Возвращает параметры запуска для слепка и MLflow."""
         params = asdict(self)
-        if self.variant == "lightautoml":
+        if self.is_lightautoml:
             for key in (
                 "iterations",
                 "depth",
@@ -70,7 +84,7 @@ class Config:
             ):
                 del params[key]
             params.update(
-                use_algos="auto",
+                use_algos=self.use_algos,
                 task="multiclass",
                 cpu_limit=self.thread_count,
                 gpu_ids="",
@@ -104,12 +118,13 @@ class Config:
         """При SMOKE=1 возвращает урезанный конфиг для быстрой проверки, иначе себя."""
         if not is_smoke():
             return self
+        limit = 15 if self.variant == "lightautoml-budget" else 5
         # Сохраняем все строки, чтобы не потерять редкие классы.
         return replace(
             self,
             smoke=True,
             tracker="none",
-            budget_sec=min(self.budget_sec, 5),
+            budget_sec=min(self.budget_sec or 0, limit),
             iterations=min(self.iterations, 10),
             early_stopping_rounds=min(self.early_stopping_rounds, 3),
         )

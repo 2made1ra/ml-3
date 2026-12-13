@@ -70,7 +70,7 @@ def _fit(cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, seconds: int):
         cpu_limit=cfg.thread_count,
         gpu_ids="",
         reader_params={"random_state": cfg.seed, "n_jobs": LAMA_READER_JOBS},
-        general_params={"use_algos": "auto"},
+        general_params={"use_algos": cfg.use_algos},
     )
     train = fit.reset_index(drop=True)
     valid = tune.reset_index(drop=True)
@@ -105,10 +105,17 @@ def _probabilities(model: _Preset, values: np.ndarray, index: pd.Index) -> pd.Da
 
 
 def _metadata(model: _Preset, errors: str) -> dict:
-    trials = {}
+    trials: dict[str, dict] = {key: {"COMPLETE": 0, "FAIL": 0} for key in ("lgb", "cb")}
     for key, tuner in model.tuners.items():
-        states = Counter(t.state.name for t in tuner.study.trials) if tuner.study else Counter()
-        trials[key] = {"COMPLETE": states["COMPLETE"], "FAIL": states["FAIL"]}
+        if tuner.study is None:
+            continue
+        states = Counter(t.state.name for t in tuner.study.trials)
+        trials[key] = {
+            "COMPLETE": states["COMPLETE"],
+            "FAIL": states["FAIL"],
+            "timeout_sec": tuner.timeout,
+            "max_trials": tuner.n_trials,
+        }
     del model.tuners
     trained = model.blender.trained
     ensemble = dict(zip(model.collect_model_stats(), map(float, model.blender.wts), strict=True))
@@ -130,7 +137,7 @@ def fit_fold(
     cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, val: pd.DataFrame, path: Path
 ) -> tuple[pd.DataFrame, dict, dict]:
     """Сохраняет модель фолда и возвращает вероятности val, метрики и состав поиска."""
-    model, values, elapsed, errors = _fit(cfg, fit, tune, cfg.budget_sec)
+    model, values, elapsed, errors = _fit(cfg, fit, tune, cast(int, cfg.budget_sec))
     tune_probs = _probabilities(model, values, tune.index)
     features = val.drop(columns=TARGET).reset_index(drop=True)
     model.predict(fit.drop(columns=TARGET).head(1).reset_index(drop=True))
@@ -174,4 +181,4 @@ def benchmark(cfg: Config, fit: pd.DataFrame, tune: pd.DataFrame, seconds: int) 
     """Измеряет время поиска на первом фолде при заданном лимите в секундах."""
     _, _, elapsed, _ = _fit(cfg, fit, tune, seconds)
     print(f"Лимит на первый фолд {seconds} с, обучение заняло {elapsed:.3f} с")
-    print(f"Сумма лимитов на {N_FOLDS} фолда — {cfg.budget_sec * N_FOLDS} с")
+    print(f"Сумма лимитов на {N_FOLDS} фолда — {cast(int, cfg.budget_sec) * N_FOLDS} с")
