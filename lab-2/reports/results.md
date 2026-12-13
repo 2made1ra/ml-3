@@ -9,6 +9,7 @@
 | вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | train, с | коммит |
 | --- | --- | --- | --- | --- | --- | --- |
 | catboost | 1 | 0.2799 | 0.2805 | 0.5685 | 1.57 | d70b111 |
+| lightautoml | 1 | 0.2721 | 0.2727 | 0.5634 | 97.6 | b6b75ef |
 
 ## h1 · [карточка](experiments/h1.md)
 

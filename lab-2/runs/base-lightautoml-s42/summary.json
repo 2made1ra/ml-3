@@ -1,0 +1,322 @@
+{
+  "run_name": "base-lightautoml-s42",
+  "finished_at": "2026-12-13T20:44:49",
+  "host": "MacBook-Air-Andrey.local",
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.10.0",
+  "git_commit": "b6b75ef7e2521c74fe09ba3aec436709d31fd3b9",
+  "git_dirty": false,
+  "tracker_run": "6539706b43124bb89511a3ac74aef1af",
+  "metrics": {
+    "train_time_sec": 97.56437783401634,
+    "prediction_time_sec": 0.02273449998756405,
+    "fold_1_f1_macro": 0.24937206924514332,
+    "fold_2_f1_macro": 0.2826212665889224,
+    "fold_3_f1_macro": 0.2801176792556103,
+    "fold_4_f1_macro": 0.27540958998590165,
+    "val_f1_macro": 0.2721148017141929,
+    "val_balanced_accuracy": 0.27270262963367525,
+    "val_f1_weighted": 0.5634481245773176
+  },
+  "config": {
+    "project": "dl-lab-2",
+    "tracker": "mlflow",
+    "experiment": "base",
+    "variant": "lightautoml",
+    "reference": "",
+    "seed": 42,
+    "smoke": false,
+    "budget_sec": 60,
+    "thread_count": 4,
+    "loss_function": "crossentropy",
+    "eval_metric": "crossentropy",
+    "use_algos": "auto",
+    "task": "multiclass",
+    "cpu_limit": 4,
+    "gpu_ids": "",
+    "reader_n_jobs": 1
+  },
+  "env": {
+    "python": "3.12.12",
+    "packages": {
+      "lightautoml": "0.4.2",
+      "autogluon.tabular": "1.6.1",
+      "catboost": "1.2.10",
+      "lightgbm": "4.7.0",
+      "torch": "2.10.0",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "optuna": "4.9.0",
+      "mlflow": "3.17.2",
+      "psutil": "7.2.2",
+      "plotly": "7.2.0",
+      "packaging": "26.4",
+      "kagglehub": "1.0.3",
+      "imbalanced-learn": "0.14.0"
+    },
+    "uv_lock_sha256": "1a2d5dd80954237b439812550f266cdb27e20b355fd386596d758208bbe1ca49"
+  },
+  "data": {
+    "source": "uciml/red-wine-quality-cortez-et-al-2009/versions/2",
+    "csv_sha256": "d6a0d9bd24806944818795f22500c46cb6424cbff517aacda36595d3ed9b2daa",
+    "test_sha256": "35366037e4f88e90d1bccc3e3472089c47c791827e7e404f9499bc7b4ab351b9",
+    "folds": [
+      {
+        "fold": 1,
+        "fit_sha256": "e538165a93c80d9aeb81b09a97ce6679613f6aa4dd3abcacdc9ed801bf80f964",
+        "tune_sha256": "4bf84e8a3967c9f5628137e22596a1be0fe16622dee0786c490ccf317a29cffe",
+        "val_sha256": "7fb2109ccbe8a6dcf45e70ebdd1a2679e26b189319c8b850ea2fcab85bf19d41"
+      },
+      {
+        "fold": 2,
+        "fit_sha256": "60adfb22e972d8dc3335067b82deeaf613ddc0746dbf41d194ca18470f522468",
+        "tune_sha256": "cd5090ad6080652612ed50ce7d15dc5a2bbae4c70aff58beb3d0d2c33cc93c92",
+        "val_sha256": "6230b446569ac696927ba54ef363d67f6ce4b9d5ef5bbf13ce674a3749ce431d"
+      },
+      {
+        "fold": 3,
+        "fit_sha256": "8d51d0053a1cbc6ea91a67af08c18ca7f5f3d4b653d5cf1442a132f55644a9fb",
+        "tune_sha256": "7ab991c9ee0f0292644db74cd18fc4cc77c4960de452323e758ea4af9a5d5bcd",
+        "val_sha256": "8f8822372f1c9c1d6a17143caa8d2c907532fe52c637375414e19d163f133a53"
+      },
+      {
+        "fold": 4,
+        "fit_sha256": "55ee391b48b4635662bef3e2e77cb7ef5c472b5fa13d9433a2ee6bdfc83ac5cf",
+        "tune_sha256": "af9f512900e830f0bd094c6863ce57e733f355ea01f8469b69d165723672d188",
+        "val_sha256": "9fc6b59babd8e9f6e17ceee4be722bda0031493d3199bd1457845b5d289a1367"
+      }
+    ]
+  },
+  "resources": {
+    "peak_rss_mb": 1047.296875,
+    "peak_cuda_mb": null
+  },
+  "lightautoml": [
+    {
+      "fold": 1,
+      "class_mapping": {
+        "5": 0,
+        "6": 1,
+        "7": 2,
+        "4": 3,
+        "8": 4,
+        "3": 5
+      },
+      "roles": {
+        "fixed acidity": "Numeric",
+        "volatile acidity": "Numeric",
+        "citric acid": "Numeric",
+        "residual sugar": "Category",
+        "chlorides": "Numeric",
+        "free sulfur dioxide": "Numeric",
+        "total sulfur dioxide": "Numeric",
+        "density": "Numeric",
+        "pH": "Numeric",
+        "sulphates": "Numeric",
+        "alcohol": "Numeric"
+      },
+      "candidates": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "trained": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "skipped": [],
+      "failed": [],
+      "errors": "",
+      "trials": {
+        "lgb": {
+          "COMPLETE": 10,
+          "FAIL": 0
+        },
+        "cb": {
+          "COMPLETE": 101,
+          "FAIL": 0
+        }
+      },
+      "ensemble": {
+        "Lvl_0_Pipe_0_Mod_0_LinearL2": 0.4084712862968445,
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost": 0.5915287137031555
+      }
+    },
+    {
+      "fold": 2,
+      "class_mapping": {
+        "5": 0,
+        "6": 1,
+        "7": 2,
+        "4": 3,
+        "8": 4,
+        "3": 5
+      },
+      "roles": {
+        "fixed acidity": "Numeric",
+        "volatile acidity": "Numeric",
+        "citric acid": "Numeric",
+        "residual sugar": "Category",
+        "chlorides": "Numeric",
+        "free sulfur dioxide": "Numeric",
+        "total sulfur dioxide": "Numeric",
+        "density": "Numeric",
+        "pH": "Numeric",
+        "sulphates": "Numeric",
+        "alcohol": "Numeric"
+      },
+      "candidates": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "trained": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "skipped": [],
+      "failed": [],
+      "errors": "",
+      "trials": {
+        "lgb": {
+          "COMPLETE": 11,
+          "FAIL": 0
+        },
+        "cb": {
+          "COMPLETE": 101,
+          "FAIL": 0
+        }
+      },
+      "ensemble": {
+        "Lvl_0_Pipe_0_Mod_0_LinearL2": 0.12941133975982666,
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost": 0.8705886602401733
+      }
+    },
+    {
+      "fold": 3,
+      "class_mapping": {
+        "5": 0,
+        "6": 1,
+        "7": 2,
+        "4": 3,
+        "8": 4,
+        "3": 5
+      },
+      "roles": {
+        "fixed acidity": "Category",
+        "volatile acidity": "Numeric",
+        "citric acid": "Numeric",
+        "residual sugar": "Category",
+        "chlorides": "Numeric",
+        "free sulfur dioxide": "Numeric",
+        "total sulfur dioxide": "Numeric",
+        "density": "Numeric",
+        "pH": "Numeric",
+        "sulphates": "Numeric",
+        "alcohol": "Numeric"
+      },
+      "candidates": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "trained": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "skipped": [],
+      "failed": [],
+      "errors": "",
+      "trials": {
+        "lgb": {
+          "COMPLETE": 11,
+          "FAIL": 0
+        },
+        "cb": {
+          "COMPLETE": 101,
+          "FAIL": 0
+        }
+      },
+      "ensemble": {
+        "Lvl_0_Pipe_0_Mod_0_LinearL2": 0.436470627784729,
+        "Lvl_0_Pipe_1_Mod_0_LightGBM": 0.06217443570494652,
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost": 0.501354992389679
+      }
+    },
+    {
+      "fold": 4,
+      "class_mapping": {
+        "5": 0,
+        "6": 1,
+        "7": 2,
+        "4": 3,
+        "8": 4,
+        "3": 5
+      },
+      "roles": {
+        "fixed acidity": "Numeric",
+        "volatile acidity": "Numeric",
+        "citric acid": "Numeric",
+        "residual sugar": "Numeric",
+        "chlorides": "Numeric",
+        "free sulfur dioxide": "Category",
+        "total sulfur dioxide": "Numeric",
+        "density": "Numeric",
+        "pH": "Numeric",
+        "sulphates": "Numeric",
+        "alcohol": "Numeric"
+      },
+      "candidates": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "trained": [
+        "Lvl_0_Pipe_0_Mod_0_LinearL2",
+        "Lvl_0_Pipe_1_Mod_0_LightGBM",
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM",
+        "Lvl_0_Pipe_1_Mod_2_CatBoost",
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost"
+      ],
+      "skipped": [],
+      "failed": [],
+      "errors": "",
+      "trials": {
+        "lgb": {
+          "COMPLETE": 14,
+          "FAIL": 0
+        },
+        "cb": {
+          "COMPLETE": 101,
+          "FAIL": 0
+        }
+      },
+      "ensemble": {
+        "Lvl_0_Pipe_0_Mod_0_LinearL2": 0.1502922624349594,
+        "Lvl_0_Pipe_1_Mod_1_Tuned_LightGBM": 0.24718105792999268,
+        "Lvl_0_Pipe_1_Mod_2_CatBoost": 0.20061364769935608,
+        "Lvl_0_Pipe_1_Mod_3_Tuned_CatBoost": 0.4019130766391754
+      }
+    }
+  ]
+}
