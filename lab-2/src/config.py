@@ -171,9 +171,11 @@ class Config:
         return cfg
 
     def smoke_if_needed(self) -> "Config":
-        """При SMOKE=1 возвращает урезанный конфиг для быстрой проверки, иначе себя."""
+        """При SMOKE=1 включает проверку пайплайна и отключает трекер."""
         if not is_smoke():
             return self
+        if self.is_final:
+            return replace(self, smoke=True, tracker="none")
         limit = 15 if self.variant == "lightautoml-budget" else 5
         if self.is_autogluon and self.experiment in AUTOGLUON_BUDGETS:
             full_budget, limit = AUTOGLUON_BUDGETS[self.experiment]
@@ -208,6 +210,10 @@ def parse_cli() -> tuple[list[Config], int | None]:
     )
     args = parser.parse_args()
     base = Config(experiment=args.exp, variant=args.variant, reference=args.ref).override(args.set)
+    if (args.exp == "final" or base.is_final) and (
+        args.set or args.benchmark is not None or args.seeds != SEEDS
+    ):
+        parser.error("Для final используйте seed 42 без --set и --benchmark")
     seeds = args.seeds[:1] if is_smoke() else args.seeds  # smoke проверяет пайплайн, не шум
     configs = [replace(base, seed=seed).smoke_if_needed() for seed in seeds]
     if args.benchmark is None:

@@ -1,4 +1,4 @@
-"""Обучение CatBoost, LightAutoML и AutoGluon на общих фолдах."""
+"""Обучение и итоговая оценка CatBoost, LightAutoML и AutoGluon."""
 
 from pathlib import Path
 from time import perf_counter
@@ -184,8 +184,12 @@ def _cross_validate(cfg: Config, folds: list[Fold], directory: Path, tracker: Tr
 
 
 def train(cfg: Config) -> dict:
-    """Обучает выбранный вариант на всех фолдах и сохраняет модели, историю и OOF-прогнозы."""
+    """Запускает обучение с OOF-прогнозом или итоговую оценку сохранённых моделей."""
     check_new_run(cfg.run_name)
+    if cfg.is_final:
+        from src.final import evaluate
+
+        return evaluate(cfg)
     _check_variant(cfg)
     seed_everything(cfg.seed)
     folds, test = load_splits(cfg.seed)

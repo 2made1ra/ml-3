@@ -79,6 +79,8 @@ def save_run(
     data: dict | None = None,
     lightautoml: list[dict] | None = None,
     autogluon: list[dict] | None = None,
+    source: dict | None = None,
+    extra_predictions: dict[str, pd.DataFrame] | None = None,
 ) -> Path:
     """Сохраняет слепок рана в runs/<run_name>/ и возвращает путь к папке."""
     run_dir = RUNS_DIR / cfg.run_name
@@ -119,9 +121,18 @@ def save_run(
         summary["lightautoml"] = lightautoml
     if autogluon is not None:
         summary["autogluon"] = autogluon
-    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    if source is not None:
+        summary.update(
+            source_run=source["run_name"],
+            source_commit=source["git_commit"],
+            source_tracker_run=source["tracker_run"],
+            source_resources=source["resources"],
+        )
     if predictions is not None:
         predictions.to_csv(run_dir / "predictions.csv", index=False, float_format="%.17g")
+    for name, frame in (extra_predictions or {}).items():
+        frame.to_csv(run_dir / name, index=False, float_format="%.17g")
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     return run_dir
 
 
