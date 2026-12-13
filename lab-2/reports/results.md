@@ -26,3 +26,19 @@
 | вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | catboost-smote | 1 | 0.2915 | 0.2959 | 0.5681 | +0.0116 | 2.59 | 7b0c15a |
+
+## h3 · [карточка](experiments/h3.md)
+
+Чем больше `val_f1_macro`, тем лучше. Референс — `base/lightautoml`.
+
+| вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| lightautoml-budget | 1 | 0.2785 | 0.2781 | 0.5691 | +0.00635 | 205 | 0278b1e |
+
+## h4 · [карточка](experiments/h4.md)
+
+Чем больше `val_f1_macro`, тем лучше. Референс — `base/lightautoml`.
+
+| вариант | циклов | val_f1_macro | val_balanced_accuracy | val_f1_weighted | Δ | train, с | коммит |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| lightautoml-no-tuned | 1 | 0.2737 | 0.2741 | 0.5664 | +0.00158 | 8.14 | 0278b1e |
