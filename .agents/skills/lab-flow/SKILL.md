@@ -1,14 +1,14 @@
 ---
 name: lab-flow
 description: >-
-  Drive a whole lab end to end by calling the other skills in order — $new-lab, then for each stage of task/task.md its «Как» chain (eda-analyst, $code-lab, experiment-planner, $tune, $train, $log-experiment, $write-conclusion), closing the stage with [x], $backlog-sync and a board report, then $lab-review, $pack-submission, $prep-defense — one stage per fresh session (resumed by $continue-lab), hypotheses chosen with the user, changes approved before execution, one proposed commit per experiment. Use when the user wants Codex to lead the lab («веди лабу», «делай всё сам», «автопилот») or invokes $lab-flow.
+  Guide a Deep Learning lab one stage or batch per chat. Use for $lab-flow or «веди лабу». Coordinate the project skills, discuss each result and conclusion with the user, then hand off to $continue-lab.
 ---
 
 # $lab-flow
 
 Usage: `$lab-flow <lab number> [assignment file]`.
 
-Read the referenced skill from `.agents/skills/<name>/SKILL.md` at each step. The workflow is described in `AGENTS.md` and `docs/workflow.md`. From the repository root run the read-only state helper:
+Read each relevant `.agents/skills/<name>/SKILL.md` on first use. Reuse it while unchanged and in context. The workflow is described in `AGENTS.md` and `docs/workflow.md`. From the repository root run the read-only state helper:
 
 ```sh
 bash .agents/skills/lab-flow/scripts/lab_state.sh . N
@@ -20,8 +20,15 @@ Replace `N` with the lab number. On a `lab-N` branch, omit the number to use the
 
 - Start a lab with `$lab-flow N`. In a fresh Codex chat in the same checkout, request `$continue-lab` to see the current stage and its next proposed action.
 - Work through one stage per chat. For an experimental stage, hand off after each completed batch of selected hypotheses.
-- Before handoff, propose recording decisions and open questions under «Решения» and «Неясности» in `task.md`. If the user declines, include the outstanding items in the chat summary. Report the current branch, stage, evidence and next step so the next session can resume.
-- Read the current stage's assignment sections, open hypotheses, last card, notebook section and runs. Treat the state helper as a summary of these files.
+- At handoff, propose recording decisions, open questions and the next step in `task.md`. Link the accepted cell IDs and any pending point. Leave the text in the notebook. If the user declines, give this short handoff in chat. End the batch here so `$continue-lab` can resume in a fresh chat.
+- Use the state helper once on intake. Read the current assignment points, relevant decisions, open hypotheses, last card and matching cells and runs. Reuse unchanged material already in context. For large outputs inspect IDs, selected columns or aggregates first. Reserve a full notebook review for `$lab-review`.
+
+### Working through a point
+
+- Agree on the question, the comparison and what the result could change. Propose the related files, commands and checks together when known. Retain separate approvals for Git operations, full launches and the wording of conclusions.
+- Include `notes/index.md`, the relevant `notes/lab-N/` topic and any assets in that scope when teaching a concept. Follow `$explain` to save the discussion as it develops, including theory before a run. Reuse the same note for the result. At handoff link any pending note in the existing summary.
+- At each meaningful result (EDA finding, baseline, hypothesis or comparison), invoke `$write-conclusion` immediately, even mid-stage. Group closely related plots answering the same question. Show the proposed local text and any card decision together. Pause for feedback before moving to the next point. An approved batch can finish computing together.
+- Reuse the accepted wording for review and packaging. If later evidence affects it, reopen only that point with the source and proposed revision. Technical setup without an analytical result needs no conclusion.
 
 ## 2. User decisions and approvals
 
@@ -43,30 +50,29 @@ Codex proposes from a diagnosis, the user picks (`.codex/rules/experiments.md`, 
 1. Noise floor first: the stage's model has no `base` runs → `$log-experiment plan base` → `$train base` → `$log-experiment base`. This protocol step precedes hypothesis selection. Show the reference and secure approval for the run.
 2. Diagnosis and menu: the `experiment-planner` subagent, mode `hypotheses` (brief: its «Input»). It returns the bottleneck with numbers and files, the menu and what it did not offer.
 3. Give the diagnosis in one or two sentences. List the planner's options by category with a short identifier, mechanism, expected Δ against MDE and cost. Ask which identifiers the user selects. They may select several, decline or add free-text ideas. Send remarks back to the same planner using `followup_task`, then present its revision.
-4. Write the ticked ones (and free-text answers) into the stage in `task.md`, bullet «Гипотезы»: `- [ ] H<n> (<категория>): <изменение> → <ожидаемый эффект> · reports/experiments/h<n>.md`; then `$log-experiment plan h<n>` for each. After its results: `- [x] H<n> …: <вердикт>`.
+4. Write the selected options and free-text ideas into «Гипотезы» in `task.md` as `- [ ] H<n> (<категория>): <изменение> → <ожидаемый эффект> · reports/experiments/h<n>.md`. Run `$log-experiment plan h<n>` for each. Tick the item with its verdict after the conclusion is accepted and checked.
 5. Never start an experiment on a hypothesis that is not in the list.
 
 ## 3. Steps
 
 1. **Start:** no `task.md` → `$new-lab N <file>` (no assignment file → ask for it, `docs/workflow.md`, section 0). Branch `lab-N`, transcript, interview, `task.md`, board, scaffold; then the «Дальше» line.
-2. **The current stage** (the first `### [ ]`). Use `$backlog-sync` to move its task to `In Progress` after approval. Then its «Как» chain, step by step, e.g. `$code-lab stage K` → `$tune` → `$train` → `$log-experiment` → `$write-conclusion`. Where to start inside it: the state block (runs per experiment and cards listed in «Результаты», open «Гипотезы», `TODO (этап K` left in the notebook, uncommitted files). Ambiguous → say what you see and ask. A subagent in «Как» is called with `spawn_agent` and the named project role. Give it the inputs from its role instructions and the scope already approved. Use `followup_task` for revisions.
-   - The data stage: `eda-analyst` → its «Главное» and pipeline forks to the user (one question in chat, recommendation first) → the decisions to «Решения» → `$code-lab` for the pipeline and the input-independent baseline → `experiment-planner`, mode `protocol` → its forks to the user → «Протокол экспериментов» in `task.md`.
-   - Experiment stages loop in batches: `base` and the pick (section 2) → for each ticked one: `$code-lab` if code changes → `$tune` or `$train` → `$log-experiment` → tick it. A winner picked among > 2 variants, from a study or from screening gets its `<exp>-check` (`$train`, `$log-experiment`) before it becomes the reference. After the batch, compare with «Готово, когда»: the next batch, or, once it holds, the final runs (`$log-experiment plan final` → `$train final` → `$log-experiment final`) and `$write-conclusion`.
-3. **Close the stage:** check every item of «Готово, когда» with evidence (file, run, cell). All hold → tick `[x]`, fill «Результаты», `$backlog-sync` with a final summary on the stage task, write the handoff, propose a commit and then a push (section 2), then the «Дальше» line. Some item fails → identify it and propose the fix.
+2. **The current stage** (the first `### [ ]`). Use `$backlog-sync` to move its task to `In Progress` after approval. Resume its «Как» chain at the first pending point. Check «Результаты», open «Гипотезы», notebook TODOs and uncommitted files. A saved run can still need a discussion. If ambiguous, say what you see and ask. Delegate via `spawn_agent` with the named project role, required inputs and approved scope. Use `followup_task` for revisions.
+   - Data: `eda-analyst` → discuss findings via `$write-conclusion` and agree on preprocessing → record «Решения» → `$code-lab` for the pipeline and input-independent baseline → interpret it together → `experiment-planner` in `protocol` mode → discuss and record «Протокол экспериментов».
+   - Experiments: `base` and hypothesis selection (section 2) → `$code-lab` if needed → `$tune` or `$train` → `$log-experiment` including the point's `$write-conclusion`. Confirm a winner from > 2 variants, a study or screening via `<exp>-check` before adopting it. Compare with «Готово, когда» after each batch. Run `final` only once all model choices are frozen, following the same plan → run → interpret sequence.
+3. **Close the stage:** verify «Готово, когда» with evidence and check that each required interpretation was accepted and verified. For a pending point, resume there. Otherwise tick `[x]`, fill «Результаты», use `$backlog-sync` with a short summary, write the handoff, propose a commit and then a push (section 2), then the «Дальше» line. Obtain approval for each uncovered action.
 4. **Finish** (stage «Итоговые выводы и сдача»; `$lab-review` and what follows run in their own fresh session):
-   - `$write-conclusion` for «Итоговые выводы».
-   - `$lab-review`.
+   - Compose «Итоговые выводы» together via `$write-conclusion final` before generating either submission copy.
+   - `$lab-review` for the working report. Keep checks requiring packaged files pending until both final artifacts exist.
    - Fixes from the review via `$code-lab`, one finding at a time.
-   - Run all: Codex runs `uv run jupyter nbconvert --to notebook --execute --inplace lab-N.ipynb` from `lab-N/`.
-   - `$pack-submission` + the size limit from «Оформление и сдача».
+   - Verify the working notebook if its code or inputs changed since the last approved replay. Use `$pack-submission` for both independent fresh Run All checks, including the detailed notebook from the final ZIP. Check the size limit in «Оформление и сдача».
    - Offer to commit the lab branch, then offer to push (section 2).
-   - `$write-conclusion learn` on the user's edits of the conclusions made during the lab, if any (a commit with their edits or uncommitted changes).
+   - `$write-conclusion learn` for any remaining author edits, including changes expressed in chat.
    - After the approved push, open a GitHub pull request into `main` with the user’s approval. Give the user the link to review and merge. Keep the lab branch.
    - `$prep-defense`.
 
 ## 4. Rules
 
-- Never shortcut a skill: its checks, smoke, sanity checks and questions all run.
+- Apply each skill's checks to the relevant changes. Reuse evidence for unchanged inputs as specified in `$code-lab`. Keep the final review and delivery checks independent.
 - A step fails (error, failed check, a run worse than the input-independent baseline) → diagnose the cause and present the proposed fix via `$code-lab исправь: …`. Obtain approval before changing anything.
 - A model, library or approach the user chose does not work → stop and decide with the user. Never switch to a fallback alone, even one named in `task.md`.
 - Numbers only from `runs/`, notebook outputs or MLflow; tables only generated by `src.report`. Noise floor, decision rule, test only in final runs: `.codex/rules/experiments.md`.

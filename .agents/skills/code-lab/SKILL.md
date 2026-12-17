@@ -1,7 +1,7 @@
 ---
 name: code-lab
 description: >-
-  Write, fix, rewrite or review lab code (data, models, training, notebook). Modes — `all` (stages of task/task.md one by one), `stage K`, `<task>` (implement something, fix a bug, or rewrite code the user dislikes), `review` (check code the user wrote, no generation). The main model decides and verifies; the lab-coder subagent writes code. Use to implement stages, fix bugs, rewrite code, or review the user's own code.
+  Implement, fix or review a lab's data, models, training pipeline or notebook. Specify approved changes for lab-coder, select relevant checks and review evidence. Use review mode for the user's code.
 ---
 
 # $code-lab
@@ -26,13 +26,13 @@ Board: when work on a stage starts, propose setting its task to `In Progress`. A
 1. The plan is the stage list in `task/task.md` (made by `$plan-lab`). Take the first unchecked stage.
 2. Run it through "One task". A stage too big for one review becomes several specs, in order. Inside a stage, keep the order: EDA by the `eda-analyst` subagent when `reports/eda.md` is missing → the pipeline decided with the user from its report → input-independent baseline (majority class or mean predictor, computed in the notebook; the reference point for conclusions) → first model + training loop → noise floor `base` → experiments (one card each, `.codex/rules/experiments.md`; nuisance hyperparameters via `$tune`) → final runs → notebook results (tables and plots from `runs/` via `src.report`).
 3. After each stage report in 2–3 lines (what was done, smoke result) plus «Усложнения» (step 5), and wait for the user's go: the user may inspect results or write the next piece themselves.
-4. When the stage's «Готово, когда» holds, tick it (`### [x] Этап K`) and fill its «Результаты».
+4. For each analytical point route the result to `$write-conclusion` (via `$log-experiment` for runs). Wait for agreement before moving on. Close the stage via `$lab-flow` after the accepted conclusions and «Готово, когда» have been verified.
 
 ## Mode: one task
 
 ### 1. Decide
 
-- Read the stage in `task/task.md` and the `task/assignment.md` sections it references, current `src/`, the notebook, `reports/eda.md` and the stage's cards `reports/experiments/*.md` (do not repeat rejected ideas).
+- Read the stage in `task/task.md` and its assignment sections, the relevant modules, notebook cells, EDA findings and cards. On follow-ups inspect the changes and any newly relevant evidence.
 - By kind of task:
   - **New code**: files, functions/classes, architecture, loss, metrics, augmentations, default hyperparameters, what to log and save to `runs/`. An experiment's change comes from its card (`$log-experiment plan`): variants are `--set` overrides, so a new option is a `Config` field whose default keeps the old behavior, and the reference runs stay valid.
   - **Bug fix** (wrong number, crash, suspicious curve): reproduce it first — smoke, the failing cell, or a minimal script in the scratchpad — and write down the symptom and the reproduction command. Find the root cause before writing the spec (read code, run diagnostics in the scratchpad). If the bug changed results, list the affected runs: `runs/*/summary.json` whose `git_commit` contains the buggy code.
@@ -45,7 +45,7 @@ Board: when work on a stage starts, propose setting its task to `In Progress`. A
 
 ### 2. Spec
 
-Present the files and intended change and obtain approval. Then use `spawn_agent` with `agent_type: "lab-coder"`, naming the approved scope and checks. In `all` mode, send additional approved work to the same agent with `followup_task` while its context is useful. The spec is in English and self-contained; rules already in `.codex/rules/` need no repeating. Point to files instead of retyping them (`task/task.md` «Этап K», `assignment.md` sections, an existing function as the pattern): the spec holds only decisions.
+Present the files, intended change and applicable checks together for approval. Use one `lab-coder` for related edits and `followup_task` for revisions while its context is useful. Split independent work only when it saves time. Assign shared checks to one owner after integration. Keep the English brief self-contained by linking to the relevant sections and functions.
 
 ```
 Lab: <absolute path to lab-N>
@@ -67,12 +67,22 @@ Change (only these):
 Do not touch: <everything else in scope that must stay, incl. user-owned code>
 Complications: <each one with its reason, or "none">
 Constraints: <from task.md>
+Checks: <approved commands and working directory, owner of each, what is deferred until integration>
 Done when: checks pass, <specific criterion; for a bug: the reproduction passes>.
 ```
 
 ### 3. Verify
 
-Independently verify the result. From `lab-N/`, run "Checks" from `AGENTS.md`; for a bug fix, also rerun the reproduction. Review `git diff -- lab-N/` for what linters miss:
+Independently review the diff and the evidence from the assigned owner. Reuse a passing result only for the same relevant files, environment, data, settings and command. Run missing or affected checks within the approved scope. Reproduce a fixed bug again. Keep the command, exit status and key evidence in the handoff when already approved.
+
+| Change | Checks from `lab-N/` |
+| --- | --- |
+| New or modified training, data, evaluation or tracking code | Static checks from `AGENTS.md` once on integrated code. Smoke the affected paths with the card arguments, `SMOKE=1 TRACKER=none` and a small validation example. Validate tracking separately in isolation when it changes. |
+| Only hyperparameters on a covered path | Check the card, resolved parameters, seeds and estimated cost. Reuse the path's smoke if the changed values cannot affect execution, shape, memory or device. Otherwise exercise that configuration. |
+| Notebook analysis or plots | Lint changed code and execute affected cells with their prerequisites from saved results in a clean copy. Recheck downstream results when inputs change. |
+| Only markdown, card or conclusion wording | Inspect the targeted diff and unchanged outputs. Verify affected claims against sources. No training or notebook execution for prose alone. |
+
+Keep the required fresh delivery replays. Inspect the scoped diff (by cell ID for notebooks) for what linters miss:
 
 - matches the spec and `task.md`; nothing outside the declared scope changed; `# user-owned` code untouched;
 - the goal is met: the spec's "Done when" holds; nothing the goal needs was dropped for simplicity;
@@ -81,13 +91,13 @@ Independently verify the result. From `lab-N/`, run "Checks" from `AGENTS.md`; f
 - no leakage: normalization stats and vocabularies from train only; test never selects the model and is computed only when `cfg.is_final`; the split follows «Протокол экспериментов» (fixed or re-drawn from `cfg.seed`, test always the same);
 - `model.eval()` + `inference_mode` on val/test; metric aggregation is correct (per sample vs per batch, macro vs micro);
 - the best checkpoint is the one evaluated and saved; `save_run` is called;
-- device: the smoke run's `summary.json` shows `mps` on the Mac (`cuda` on the PC). `cpu` only for gradient boosting or with a justified fallback (`.codex/rules/training-code.md`, "Device").
+- device: check the smoke summary against the device agreed for the model in `task.md` and `.codex/rules/training-code.md`.
 
-Sanity checks — once per new model, loss or data pipeline (not for hyperparameter-only changes). Run them as a one-off script in the scratchpad, adapted to the lab; it adds no lab code. From `lab-N/`: `PYTHONPATH=. uv run python <scratchpad>/sanity.py`.
+Sanity checks run once per new model, loss or data pipeline. Choose checks that can expose an actual mistake in this task. For ranking, for example, manually verify a tiny top-K example against the metric, the candidate set and the agreed treatment of seen items. Check temporal boundaries if the split is chronological. For a trainable classifier the example below applies. Reuse a matching approved scratch script from `lab-N/` via `PYTHONPATH=. uv run python <scratchpad>/sanity.py`.
 
 - Batch: one batch exactly as the model sees it: shape, dtype, value range, labels.
 - Loss at init: the untrained model's first-batch loss; with cross-entropy over C balanced classes ≈ ln(C). A large deviation means a bug in init, labels or loss.
-- Overfit one batch: 8–32 fixed samples, ~300 steps; the loss must approach zero (< 0.05 for classification). If it does not, there is a bug.
+- Overfit a small consistent batch when the objective permits it. If loss stays high, inspect labels, regularization and optimization before diagnosing a bug.
 
 ```python
 import math, torch
@@ -125,7 +135,7 @@ Give the same subagent the approved corrections via `followup_task`, in English:
 For code the user wrote. Review it yourself. Use a temporary copy for any checks that write outputs and obtain approval for those checks.
 
 1. Scope: the argument, else uncommitted changes (`git diff -- lab-N/`), else files the user names.
-2. Run "Checks" from `AGENTS.md`.
+2. Select authorized checks using "Verify" above.
 3. Review against `task.md`, `.codex/rules/` and the ML checks from "Verify" above. Also check that the code fits the template contracts (`save_run`, `Config`, `tracking`) so `$train` and the notebook keep working.
 4. Report in Russian, most severe first: `файл:строка — проблема — как исправить`. Separate real bugs from style remarks. List complications without a reason tied to the goal as findings.
 5. Fix only on the user's request; then the fix goes through "One task" with a scope limited to the findings.
