@@ -14,6 +14,7 @@ Review and report only. Interpret a completed historical lab using its assignmen
 
 - `task/task.md` and `task/assignment.md` (the plan may miss something).
 - `lab-N.ipynb` in full, with outputs; `src/*.py`; `reports/results.md`; the cards `reports/experiments/*.md`.
+- For delivery review, the standalone preview and the detailed notebook inside the companion ZIP.
 
 ## 2. Check
 
@@ -27,7 +28,8 @@ Review and report only. Interpret a completed historical lab using its assignmen
 
 **Reproducibility**
 - Conventions from `.codex/rules/training-code.md` hold: seeding, seeded splits, `get_device()`.
-- The notebook ran top to bottom: monotonic `execution_count`, no error outputs, no cells depending on deleted code.
+- Run the read-only `pack.py --check <notebook>` on both deliverables. Require unique cell IDs, all code cells executed in order with counts from 1 through N, and no error outputs in each. Confirm both with independently approved fresh Run All executions from saved results, including the detailed notebook in a clean extraction of the final ZIP. Check for dependencies on local files outside the supplied inputs.
+- The preview opens with saved outputs and directs the reader to the detailed notebook inside the ZIP for Run All. The detailed notebook explains kernel and directory setup. The archive includes complete external source modules including training code, data, saved runs, reports, README and environment files. Retraining instructions are separate from replay. Shared results, plots and conclusions agree across the two notebooks.
 - No smoke leftovers in outputs (tiny epoch/data counts, `-smoke` run names).
 - Final runs have `git_dirty: false` in `summary.json`; dataset versions are pinned in `data.py`.
 - Every `load_run(...)` target exists in `runs/` and is committed; notebook numbers match `runs/*/summary.json`; the final configs were chosen on val (their cards), not on test.
@@ -39,7 +41,7 @@ Review and report only. Interpret a completed historical lab using its assignmen
 - A winner picked among > 2 variants, from a study or from screening has its `<exp>-check`.
 - `task.md` carries no measured numbers.
 
-**Presentation**: conventions from `.codex/rules/notebooks.md` hold (plot titles and labels, `> **Вывод:**` after key plots, `src` import form). Numbers in conclusions and `reports/` match their sources: use `spawn_agent` with the `numbers-checker` role on every `> **Вывод:**` cell, the hand-written parts of `reports/experiments/*.md` and `reports/eda.md`, with the generated blocks, all `runs/` and the EDA cell outputs as Sources; confirm each mismatch yourself before reporting it. The final conclusions section answers the assignment's questions.
+**Presentation**: conventions from `.codex/rules/notebooks.md` hold. Review readable tables and plots with visible labels, both interactive and static plot outputs where required, and a `> **Вывод:**` after each key result. Flag pages of implementation code, including hidden or collapsed cells, and long cells that could become short calls to named functions. Preserve any code the assignment requires the reader to see. Numbers in conclusions and `reports/` match their sources. Use `spawn_agent` with the `numbers-checker` role on the conclusion cells and the hand-written parts of `reports/experiments/*.md` and `reports/eda.md`. Provide the generated blocks, saved runs and EDA outputs as sources, and confirm each mismatch yourself. The final conclusion answers the assignment's questions.
 
 ## 3. Report (Russian)
 

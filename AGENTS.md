@@ -36,10 +36,12 @@ Project skills live in `.agents/skills/<name>/SKILL.md`. A user may select a ski
 4. `experiment-planner` (xhigh, read-only) proposes the evaluation protocol after EDA. Each model starts from a reference configuration on protocol seeds (`base`). After `base` and each batch, the planner diagnoses the bottleneck and proposes hypotheses. The user chooses them. Send their feedback to the planner.
 5. `$log-experiment` records a plan in `reports/experiments/<exp>.md` before the runs. `$tune` plans Optuna studies of scientific and nuisance hyperparameters when needed. `$train` gives the commands, machine and estimate for the variants × seeds. The user chooses who starts each full run. Codex can start an approved run on the Mac and monitor its process. The user starts PC runs.
 6. Each run saves an immutable `runs/<exp>-<variant>-s<seed>/` snapshot. `$log-experiment` records the verdict after the runs. The decision rule is |Δ| > 2·SE, paired on common seeds. Follow the rules for independent confirmation and test-only-in-final evaluation in `.codex/rules/experiments.md`.
-7. `$write-conclusion` drafts the interpretation in the author's voice. `numbers-checker` (read-only) verifies handwritten numbers in EDA, cards and conclusions against the generated tables, run snapshots or cell outputs. The main session reviews each finding with its source.
-8. `$lab-review` checks the result against the assignment and stage plan. Finish with approved Run all, `$pack-submission`, and `$prep-defense` before the defense. Keep the notebook runnable from saved results.
+7. Act as a mentor. Before implementing a substantive point, explain the question, relevant math and tool choice with a small example, then agree on the approach. Discuss related plots together. Use `$write-conclusion` to explain the result and its limits and show the draft in chat. Wait for the user's agreement or revisions before writing the agreed text and moving on. Close the point only after checking its evidence. Compose the overall conclusion together from the accepted points and the user's own reflections. Keep accepted wording unless the user requests a change or the evidence changes. `numbers-checker` verifies handwritten numbers in EDA, cards and conclusions. The main session reviews each finding with its source.
+8. `$lab-review` checks the result against the assignment and stage plan. Use `$pack-submission` to prepare the standalone preview and the detailed notebook in the companion archive. Verify an approved fresh Run All for each, including the detailed notebook from a clean extraction of the final archive. Keep each notebook's outputs and execution counts. Use `$prep-defense` before the defense.
 
 `$lab-flow N` coordinates these steps. Use a fresh Codex conversation after a completed stage or batch; resume with `$continue-lab` from the lab branch. Record decisions and open questions in the authorized handoff before leaving. `$explain` answers questions at any stage. If a user-selected library, model or approach fails, report the failure and agree on the next step.
+
+Save reusable theory and worked examples as you go in Git-tracked `notes/lab-N/`, linked from `notes/index.md`. Include the note, index and relevant assets in the point's approval request. Follow `$explain` for the portable Markdown format. Within that scope, update and verify notes as you work. Give a link and a brief update at each point. Reserve the user's review of the full set of notes for the final discussion alongside the overall conclusion. Track their acceptance separately. Keep study notes separate from submission artifacts. The user imports them into their own Obsidian vault.
 
 Use Backlog.md for task tracking. `$backlog-sync` maps the approved stage plan to one parent task per lab and one child per stage in `backlog/tasks/`. The stage plan records scope, acceptance criteria and completion. Board IDs in the plan link the two. Reconcile differences with the user before updating either file. See `README.md` for the CLI.
 
@@ -48,7 +50,7 @@ Use Backlog.md for task tracking. `$backlog-sync` maps the approved stage plan t
 - The root `pyproject.toml` defines a uv workspace, torch indexes, dev dependencies and shared Ruff/ty settings. Root `uv.lock` and the ignored root `.venv/` are shared. Each `lab-N/pyproject.toml` declares that lab's dependencies. Use the skeleton in `.agents/skills/new-lab/templates/`.
 - From the root, `uv sync --all-packages --locked` installs all lab dependencies and dev tools from the shared lock. After intentionally adding a new lab, update the member list in the lock with `uv lock` before the locked sync. From a lab, use `uv run` for commands and `uv add <package>` for additional dependencies. Keep exact workspace sync at the root. If labs require incompatible packages, record their conflict in root `[tool.uv]` and sync the intended member with `uv sync --package lab-N`.
 - Python 3.13. PyTorch comes from PyPI on macOS (MPS) and the cu132 index on Linux (CUDA ≥ 13.2). Keep the locked torch version in new labs. A deliberate upgrade uses `uv lock --upgrade-package torch`. uv shares package files with its cache; `uv cache prune` releases unused items.
-- `lab-N/lab-N.ipynb` sits next to `src/` and `runs/` and imports as `from src.x import y`. The notebook holds EDA, comparison plots, tables and conclusions. Models and training loops live in `src/`; the notebook reads full saved runs without retraining.
+- Use the working `lab-N/lab-N.ipynb` as the basis for the detailed report in `lab-N.zip`. Include the complete external `src/`, data, runs, reports, README, environment files and separate retraining instructions. The standalone `submission/lab-N.ipynb` shows selected results, plots, brief code patterns and conclusions with saved outputs. Tell readers at the top to extract the ZIP and use its detailed notebook for Run All.
 - Keep assignment originals, `assignment.md` and `task.md` under `task/`. Store studies in `runs/tune/<study>.db`. Generate card tables and `reports/results.md` through `src.report` from `runs/*/summary.json`. The local dataset cache, checkpoints and submission files belong in ignored `data/`, `artifacts/` and `submission/` inside the lab.
 - Lab 1 predates the current protocol. Its notebook reads `runs/vN/` and `reports/iterations/` describes those runs. Keep those paths and its original CLI when reproducing the historical work.
 
@@ -61,16 +63,16 @@ Use Backlog.md for task tracking. `$backlog-sync` maps the approved stage plan t
 
 ## Checks
 
-From the lab directory, run the checks covered by the approved scope. The course uses static checks and smoke runs.
+From the lab directory, run the checks covered by the approved scope. Assign each check once per unchanged input to a named owner. The main session reviews the diff, commands and evidence independently. Repeat affected checks after changes, failures or missing evidence. Keep commit hooks and the independent final notebook replays.
 
 ```bash
 uv run ruff check src *.ipynb
 uv run ruff format --check src
 uv run ty check src
-SMOKE=1 uv run python -m src.train --exp base
+SMOKE=1 TRACKER=none uv run python -m src.train --exp base
 ```
 
-Lab 1's corresponding smoke command is `SMOKE=1 uv run python -m src.train --run smoke`. During scaffold creation, only the static checks apply until training code exists.
+The smoke example covers the baseline. For new training paths use their card arguments and exercise only validation data for evaluation. See `$code-lab` for selecting checks and `$train` for previewing commands and verifying snapshots. Lab 1's smoke command is `SMOKE=1 uv run python -m src.train --run smoke`. During scaffold creation, only the static checks apply until training code exists.
 
 ## Secrets
 
@@ -78,6 +80,7 @@ Use each tool's credential store on each machine. Kaggle uses `~/.kaggle/` (toke
 
 ## Git
 
+- Before each push, name the remote repository, destination branch and changes to be sent. Wait for the user's explicit authorization for that specific push. A status check, including «проверь отправку», permits inspection only. Approval of a commit or an earlier push does not authorize another push. If the user cancels, keep the changes local and do not retry or publish by another route without fresh authorization.
 - Each lab works on `lab-N` from an up-to-date `main`. Create the approved branch before writing the scaffold. After packaging, get approval to push the lab branch and open a GitHub pull request targeting `main`. The user merges it on GitHub. Keep the lab branch.
 - Keep code, tracked notebook outputs, run snapshots and reviewed reports in the lab branch. Preserve the user's local-only exclusions, including review files; only the approved project workflow files belong in the migration.
 - Use Russian commit messages. Types are `feat(labN)`, `bug(labN)`, `docs(labN)`, `run(labN): <exp> — <verdict in words>` and `chore`. Commit source before a full run and snapshots after the result when authorized. The user approves each Git operation.
