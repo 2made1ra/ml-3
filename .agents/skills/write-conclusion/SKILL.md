@@ -23,7 +23,7 @@ Read `style-guide.md` (next to this file) in full before the first draft. Reuse 
 ## 3. Discuss and draft in chat
 
 1. State the question and show the relevant result with its source. Explain a new concept with a small example when useful. Separate observations from possible explanations. Explain what the evidence leaves open and what decision follows.
-2. Show the complete draft below the explanation. Combine related cells for one assignment point in one review. If a card is due, include its proposed interpretation and decision. For the final section, agree on the main argument with the user before drafting. Synthesize the accepted points without rewriting them.
+2. Show the complete draft below the explanation. Combine related cells for one assignment point in one review. If a card is due, include its proposed interpretation and decision. For the final section, agree on the main argument with the user before drafting. Synthesize the accepted points without rewriting them. Include the lab's study notes for a single review via `$explain` in this final discussion.
 3. Identify the file, target cell IDs or insertion anchors and any card section. Ask whether to save this wording or what to change. Wait for explicit agreement. A run approval, silence or an answer about the model alone does not approve the draft. Incorporate feedback in the user's words, flag factual conflicts and show the revised passage for approval. If the user supplied exact text and authorized saving it, respect that instruction.
 
 - Local: `> **Вывод:**` + 1–3 paragraphs: result → contrast → cause → interpretation or next step. A short one fits on the `> **Вывод:**` line.
@@ -34,7 +34,8 @@ Read `style-guide.md` (next to this file) in full before the first draft. Reuse 
 ## 4. Save and verify
 
 - With text and writes approved, replace the matching TODO or insert the accepted markdown after its evidence per `.codex/rules/notebooks.md`. Preserve other cells and outputs. For chat-only requests stop at the draft.
-- Keep the notebook interpretation brief. Save the reusable reasoning, examples and corrections in the point's approved study note following `$explain`. Reuse the same evidence for shared facts. If a correction affects a note, update it within the authorized scope.
+- Keep the notebook interpretation brief. Update the authorized study note via `$explain`, including any corrections. Reuse the same evidence for shared facts. During the lab, give a link and a brief update. Only the notebook and any due card text need wording approval at this point.
+- At final review, distinguish acceptance of the notebook conclusion from acceptance of the study notes. The user may approve both together. If feedback covers only one, keep the other pending. Revisit accepted notebook text only if the user requests it or the supporting evidence changes.
 - Use one read-only `numbers-checker` pass for the point's new cells, card and related EDA text, with the sources from step 2. Coordinate with `$log-experiment` and reuse the same checker for revisions via `followup_task`. Review mismatches yourself. Bring confirmed corrections back to the user before changing accepted text. Keep the independent `$lab-review` check.
 - Report the agreed decision and where it was saved. For the authorized handoff, link the cell IDs in `task.md`. Reopen only affected passages after a source change, a factual correction or a user request.
 

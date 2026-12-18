@@ -20,13 +20,13 @@ Replace `N` with the lab number. On a `lab-N` branch, omit the number to use the
 
 - Start a lab with `$lab-flow N`. In a fresh Codex chat in the same checkout, request `$continue-lab` to see the current stage and its next proposed action.
 - Work through one stage per chat. For an experimental stage, hand off after each completed batch of selected hypotheses.
-- At handoff, propose recording decisions, open questions and the next step in `task.md`. Link the accepted cell IDs and any pending point. Leave the text in the notebook. If the user declines, give this short handoff in chat. End the batch here so `$continue-lab` can resume in a fresh chat.
+- At a planned pause or handoff, use the current stage in `task.md` with approval. Keep one short «Продолжить» line with the current question, what was accepted and checked, evidence and note links, and the next unresolved decision or action. Include relevant cell IDs. Update the line in place and retire it once resolved. Leave the conclusion text in the notebook. If a write is declined, give the handoff in chat. Follow `$continue-lab` on resume.
 - Use the state helper once on intake. Read the current assignment points, relevant decisions, open hypotheses, last card and matching cells and runs. Reuse unchanged material already in context. For large outputs inspect IDs, selected columns or aggregates first. Reserve a full notebook review for `$lab-review`.
 
 ### Working through a point
 
-- Agree on the question, the comparison and what the result could change. Propose the related files, commands and checks together when known. Retain separate approvals for Git operations, full launches and the wording of conclusions.
-- Include `notes/index.md`, the relevant `notes/lab-N/` topic and any assets in that scope when teaching a concept. Follow `$explain` to save the discussion as it develops, including theory before a run. Reuse the same note for the result. At handoff link any pending note in the existing summary.
+- Start with the question and the decision it informs. Before implementation, walk through one small example, explain the relevant math and why the proposed tool fits, and agree on the approach. Propose the related files, commands and checks together when known. Retain separate approvals for Git operations, full launches and the wording of conclusions.
+- Include `notes/index.md`, the relevant `notes/lab-N/` topic and any assets in that scope. Follow `$explain` to capture the theory before a run and update the same note with the result and limitations. Share a link and a short description of the change. Defer the user's review of the notes to the lab's final discussion. It does not block the next point or stage.
 - At each meaningful result (EDA finding, baseline, hypothesis or comparison), invoke `$write-conclusion` immediately, even mid-stage. Group closely related plots answering the same question. Show the proposed local text and any card decision together. Pause for feedback before moving to the next point. An approved batch can finish computing together.
 - Reuse the accepted wording for review and packaging. If later evidence affects it, reopen only that point with the source and proposed revision. Technical setup without an analytical result needs no conclusion.
 
@@ -61,7 +61,7 @@ Codex proposes from a diagnosis, the user picks (`.codex/rules/experiments.md`, 
    - Experiments: `base` and hypothesis selection (section 2) → `$code-lab` if needed → `$tune` or `$train` → `$log-experiment` including the point's `$write-conclusion`. Confirm a winner from > 2 variants, a study or screening via `<exp>-check` before adopting it. Compare with «Готово, когда» after each batch. Run `final` only once all model choices are frozen, following the same plan → run → interpret sequence.
 3. **Close the stage:** verify «Готово, когда» with evidence and check that each required interpretation was accepted and verified. For a pending point, resume there. Otherwise tick `[x]`, fill «Результаты», use `$backlog-sync` with a short summary, write the handoff, propose a commit and then a push (section 2), then the «Дальше» line. Obtain approval for each uncovered action.
 4. **Finish** (stage «Итоговые выводы и сдача»; `$lab-review` and what follows run in their own fresh session):
-   - Compose «Итоговые выводы» together via `$write-conclusion final` before generating either submission copy.
+   - Use `$write-conclusion final` for the joint overall conclusion and the user's review of the lab's study notes as a set. Track which part still needs feedback. Before generating either submission copy, confirm the final notebook text. Leave notes out of both copies.
    - `$lab-review` for the working report. Keep checks requiring packaged files pending until both final artifacts exist.
    - Fixes from the review via `$code-lab`, one finding at a time.
    - Verify the working notebook if its code or inputs changed since the last approved replay. Use `$pack-submission` for both independent fresh Run All checks, including the detailed notebook from the final ZIP. Check the size limit in «Оформление и сдача».
